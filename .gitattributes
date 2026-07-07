@@ -1,0 +1,7 @@
+# Normalize line endings: LF in the repo, auto on checkout.
+* text=auto eol=lf
+
+# Treat binary assets as binary (never munge).
+*.png binary
+*.ico binary
+*.zip binary

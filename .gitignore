@@ -1,0 +1,52 @@
+# --- Local user data — must NEVER be committed ---
+# App data lives in %APPDATA%\StudyTracker, but keep these as a safety net.
+*.db
+*.db-wal
+*.db-shm
+config.json
+
+# --- Build output (upload to GitHub Releases; do not commit) ---
+build/
+dist/
+*.manifest
+*.spec.bak
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+.Python
+build/
+develop-eggs/
+pip-wheel-metadata/
+.installed.cfg
+*.egg
+
+# --- Virtual environments ---
+env/
+venv/
+.venv/
+ENV/
+env.bak/
+venv.bak/
+
+# --- IDE / editors ---
+.vscode/
+.idea/
+*.swp
+*~
+
+# --- OS cruft ---
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+# --- Project-local, not for the public repo ---
+# Internal setup/prompt notes and the original docs backup.
+KURULUM.md
+files_last.zip
+docs/screenshot_stopwatch.png
