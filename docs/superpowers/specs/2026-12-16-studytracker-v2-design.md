@@ -1,9 +1,15 @@
 # StudyTracker 2.0: Tasarım Belgesi
 
-Tarih: 2026-12-16 · Durum: taslak, onay bekliyor
-Onaylı görseller: Sayaç ekranı (Serbest / odak), odak seçici, Odaklar sayfası,
-açık + koyu tema: [`assets/2026-12-16-home-mockup.html`](assets/2026-12-16-home-mockup.html)
-(tarayıcıda açılır).
+Tarih: 2026-12-16 · Durum: onaylı. Ana ekran düzeni ve renk güncellemesi
+(2026-12-17; §4.5, §5, §6.1, §6.2): onay bekliyor.
+Onaylı görseller (tarayıcıda açılır):
+- **Güncel ana ekran ve renkler (2026-12-17):** düzen C, Odak kartı, turkuaz,
+  açık + koyu tema, üç pencere boyutu:
+  [`assets/2026-12-17-home-layout-c-mockup.html`](assets/2026-12-17-home-layout-c-mockup.html)
+- İlk mockup (2026-12-16): Odaklar sayfası ve mini pencere için hâlâ geçerli.
+  Oradaki tek kolonlu Sayaç ekranı, açılır odak seçicisi ve teal renkler
+  yukarıdaki güncel görselle değişti:
+  [`assets/2026-12-16-home-mockup.html`](assets/2026-12-16-home-mockup.html)
 
 > "**Benim kararım**" diye işaretlenen maddeler kullanıcıyla konuşulmadı;
 > makul varsayılan olarak seçildi, kullanıcı itiraz edebilir.
@@ -135,8 +141,9 @@ sisteme özel kod miktarının az olması.
   İki sayaç aynı anda görünür hale gelir ve "sayaç durdu mu, hangisi neyi
   sayıyor?" karışıklığı doğar.
 - **(b) Tek sahne, ayrı kütüphane (seçilen).** Çalışan sayaç her zaman Sayaç
-  ekranındadır. Halkanın üstündeki seçici ne sayıldığını gösterir. Odaklar
-  sayfası sadece kütüphanedir. Aynı anda tek sayaç çalışır.
+  ekranındadır. Ne sayılacağı Sayaç ekranındaki **Odak kartından** seçilir;
+  halkanın üstündeki etiket ne sayıldığını gösterir. Odaklar sayfası
+  kütüphanedir (düzenle, sil). Aynı anda tek sayaç çalışır.
 
 ### 4.4 Kategoriler ne zaman uygulanır
 **Benim kararım:** kategoriler kayıt anında değil, **sorgu anında**
@@ -144,15 +151,39 @@ uygulanır (ActivityWatch da böyle yapıyor). Kural değişince geçmiş veri d
 yeni kurala göre görünür. Kayıtlı odak toplamları (§6.4) bundan etkilenmez;
 onlar sayıldıkları andaki kurala göre kesinleşir.
 
+### 4.5 Ana ekran düzeni (2026-12-17, kullanıcı kararı)
+İlk sürüm tek kolondu ve tam ekranda sayfanın yarısı boş kalıyordu.
+Kullanıcının isteği: ekran küçük pencerede de tam ekranda da aynı görünsün.
+- (a) Dikey: halka üstte, kartlar altta 2×2 (reddedildi). Uzun ve dar bir
+  düzen; geniş pencerede iki yan, büyütsek bile boş kalır.
+- (b) İki kolon: halka solda, kartlar sağda alt alta (değerlendirildi).
+  İki boyutta da aynı görünüyor ve sade, ama kullanıcı (c)'yi daha çok beğendi.
+- **(c) Halkanın etrafı ızgara (seçilen).** Solda Bugün ve Odak, ortada
+  halka, sağda Bu hafta ve En çok kullanılan, altta Not. Tam ekranda en dolu
+  ve dengeli görünen düzen. İlk denemede yan kolonlar sabit genişlikteydi;
+  pencere daralınca sıkışma halkaya düşüyordu. Bu yüzden yan kolonlar
+  pencereyle daralır, yer önce halkaya kalır (§6.2).
+- Kullanıcının taslağındaki "Seri" (streak) kartı alınmadı: kalıcı yasak (§3).
+  "Hedef" kartı Odak kartına katıldı, çünkü hedef bir odağa aittir.
+
 ---
 
 ## 5. Görsel dil (onaylandı)
 
-- **Açık tema "Sakin Teal":** nötr yüzeyler, teal sadece vurgu rengi.
-  `bg #FAFAFA · card #FFFFFF · fg #18181B · muted-fg #71717A · border #E4E4E7 · soft #EDEDF0 · accent #0F766E · on-accent #FFFFFF`
+- **Vurgu rengi turkuaz (2026-12-17, kullanıcı kararı; önceki "Sakin Teal"in
+  yerine).** Nötr yüzeyler, turkuaz sadece vurgu rengi. Tema başına ton
+  değişir: #22D3EE açık zeminde hem okunmuyor (beyazla 1,8:1) hem de sakin
+  bir araç için fazla parlak. Bu yüzden açık temada koyu turkuaz, koyu temada
+  parlak turkuaz kullanılır.
+- **Açık tema:**
+  `bg #FAFAFA · card #FFFFFF · fg #18181B · muted-fg #71717A · border #E4E4E7 · soft #EDEDF0 · accent #0E7490 · on-accent #FFFFFF`
+  (accent beyazla 5,4:1; vurgu rengindeki yazılar da okunur.)
 - **Koyu tema "Kömür"** (Orca editörünün koyu teması gibi):
-  `bg #1E1E1E · side #181818 · card #252526 · fg #E6E6E6 · muted-fg #9D9D9D · border #333335 · soft #2D2D30 · accent #2DD4BF · on-accent #042F2E`
-- Halka geçişi: açık `#3CC4B4 → #0F766E`, koyu `#0E7C72 → #5EEAD4`. Uca doğru belirginleşir.
+  `bg #1E1E1E · side #181818 · card #252526 · fg #E6E6E6 · muted-fg #9D9D9D · border #333335 · soft #2D2D30 · accent #22D3EE · on-accent #083344`
+  (#083344 ikon #22D3EE üstünde 7,4:1.)
+- Halka geçişi: açık `#22D3EE → #0E7490`, koyu `#0E7490 → #67E8F9`. Uca doğru belirginleşir.
+- Seçili satır zemini: accent'in ~%10'u. Haftalık grafikte geçmiş günler
+  accent'in açık tonu, bugün tam accent.
 - Tema: Açık / Koyu / Sistem. **Benim kararım:** varsayılan Sistem.
 - Yazı tipi **Inter** (uygulamayla birlikte gelir). Sayaç rakamları ince
   (300), `tabular-nums`, böylece rakamlar değişirken genişlik oynamaz.
@@ -184,25 +215,52 @@ onlar sayıldıkları andaki kurala göre kesinleşir.
   trafik ışıkları korunur (overlay başlık stili).
 - **Benim kararım:** dar pencerede kenar çubuğu kendiliğinden daralır.
   Minimum pencere boyutu, ana ekranın tamamı sığacak şekilde belirlenir.
+- **Her boyutta aynı görüntü (kullanıcı isteği, 2026-12-17).** Düzen her
+  boyutta aynı kalır; dar pencerede tek kolona dönmez.
+  - Büyük pencerede arayüzün tamamı orantılı büyür. Oran,
+    `yükseklik / 760` ile `genişlik / 960` değerlerinin küçüğüdür, en az 1.
+    1080p tam ekranda bu yaklaşık 1,4 kattır. Üst sınırı builder seçer.
+  - Oran 1'de kalan pencerelerde yer, yan kolonların daralmasıyla açılır (§6.2).
+- **Benim kararım, açılış boyutu:** Pencere ekranın çalışma alanının
+  yaklaşık dörtte üçü büyüklüğünde, ortada açılır. Böylece ilk açılışta da
+  tam ekrandaki oran görülür. Sabit 960×760 değil; 760 px yükseklik %150
+  ölçekli 1080p dizüstü ekranların çalışma alanına (~672 px) sığmıyor.
+- **Benim kararım, en küçük pencere:** 720×600. Bu boyutta da ana ekran
+  kaydırmadan sığar.
 
 ### 6.2 Sayaç ekranı
-Yukarıdan aşağıya: **seçici → halka → durum satırı → düğmeler → "Bugün" ve
-"En çok kullanılan" kartları → not alanı.**
+Düzen C (§4.5; görsel: `assets/2026-12-17-home-layout-c-mockup.html`).
+Üç kolon ve bir alt satır:
+- **Sol kolon** (iki satır boyunca): "Bugün" kartı, altında Odak kartı
+  (kalan yüksekliği doldurur).
+- **Orta kolon:** etiket → halka → durum satırı → düğmeler, dikeyde ortalı.
+- **Sağ kolon:** "Bu hafta" kartı (kalan yüksekliği doldurur), altında
+  "En çok kullanılan".
+- **Alt satır** (orta + sağ kolon boyunca): Not kartı.
 
 ```
-          [ ⏱ Serbest ▾ ]        ← Serbest / Ders / Proje / + Yeni odak / Odakları yönet
-           (  halka  )
-             1:24:37
-      ● Sayıyor · 13:12'den beri
-           [↺]  [ ⏸ ]
-   [ Bugün ]          [ En çok kullanılan ]
-   [ ✎ Bugün ne yaptın? Kısa bir not ekle… ]
+┌ Bugün ────────┐                                    ┌ Bu hafta   12sa 28dk ┐
+│ Çalışma   2sa │      [ ◎ Ders · hedef 4sa ]        │      █               │
+│ Ç. dışı  35dk │                 |                  │   █  █     █         │
+│ Boşta    12dk │            (  halka  )             │   █  █  █  █         │
+├ Odak  Yönet → ┤              3:12:05               │  Pt Sa Ça Pe Cu Ct Pz│
+│ ⏱ Serbest     │       ● Sayıyor · VS Code          ├ En çok kull.  Tümü → ┤
+│ ◎ Çalışma 1sa │           [■]   [ ⏸ ]              │ VS Code     1sa 52dk │
+│ ◎ Ders    3sa │                                    └──────────────────────┘
+│ [+ Yeni odak] │  ┌ Not ───────────────────────────────────────────────────┐
+└───────────────┘  │ Bugün ne yaptın? Kısa bir not ekle…                    │
+                   └────────────────────────────────────────────────────────┘
 ```
 
-**Seçici:** Halkanın üstünde, ne sayıldığını gösteren düğme. Açılınca
-listede Serbest, tüm odaklar (sağda bugünkü toplamları, altta tek satırlık
-özet: "4 uygulama sayılır · hedef 4sa"), "+ Yeni odak" ve "Odakları yönet"
-bulunur. Klavye: ↑↓ ile gezilir, Enter seçer, Esc kapatır.
+**Kolon genişlikleri:** Sol kolon içerik genişliğinin %22'si (en az 200,
+en çok 250 px), sağ kolon %23'ü (en az 190, en çok 270 px); ortası kalanı
+alır. Halka çapı orta kolona ve yüksekliğe sığan en büyük değerdir, en çok
+320 px. Değerler büyütme öncesi (oran 1) içindir (§6.1). Dar kolonda uzun
+adlar üç noktayla kısalır, kart başlıkları alt satıra kaymaz.
+
+**Etiket:** Halkanın üstünde, ne sayıldığını gösteren tıklanmayan etiket:
+"⏱ Serbest" ya da "◎ Ders · hedef 4sa". Odak burada değil, Odak kartında
+seçilir; aynı işi yapan iki yer olmasın diye eski açılır seçici kaldırıldı.
 
 **Halka:** Kalın (~16 px), geçişli renk, uçları yuvarlak. Ucunda nokta **yok**.
 Halkanın üstünde ya da içinde sayaç rakamları dışında **hiç yazı yok**.
@@ -237,15 +295,41 @@ ya da klavyeyle odaklanınca ad ve kısayol görünür. Her düğme `aria-label`
 
 **"Bugün" kartı:** Çalışma / Çalışma dışı / Boşta süreleri. Pasif
 takipçiden gelir, sayaçtan bağımsızdır. "Çalışma", Çalışma kategorisi
-(ve alt kategorileri) demektir.
+(ve alt kategorileri) demektir. Kategoriler gelene kadar kart "Aktif /
+Boşta" gösterir.
+
+**Odak kartı:** Ne sayılacağı burada seçilir.
+- Başlıkta "Odak" ve Odaklar sayfasına giden "Yönet →".
+- Satırlar: önce Serbest, sonra her odak. Odak satırında sağda bugünkü
+  toplam; hedefi varsa altında ince ilerleme çubuğu. Seçili satır vurgulu
+  ve `aria-pressed` taşır.
+- Satıra tıklamak o sayaca geçer (§6.3 "Seçimle geçiş"). Halka, süre, etiket
+  ve durum satırı hemen o sayaca göre değişir.
+- Satırlar sığmazsa liste kart içinde kayar.
+- Klavye: satırlar düğmedir, Tab ile gelinir; ↑↓ satırlar arasında gezer,
+  Enter/Boşluk seçer.
+- Sonda kesik çizgili **"+ Yeni odak"**: ana ekranın üstünde odak
+  düzenleyiciyi açar (§6.5). "Kaydet" yeni odağı oluşturur ve hemen seçer.
+
+**"Bu hafta" kartı:** Bu haftanın günlük Çalışma süreleri, çubuk grafik.
+- Pazartesi'den Pazar'a 7 çubuk. Bugün tam vurgu renginde, geçmiş günler
+  açık tonda, gelecek günler boş.
+- Başlıkta haftanın toplamı. Bugünün çubuğu "Bugün" kartındaki Çalışma
+  süresine eşittir; kategoriler gelene kadar ikisi de aktif süredir.
+- Çubuğun üzerine gelince gün ve süre görünür. Ekran okuyucu için grafik
+  metin karşılığı taşır (her gün ve süresi).
+- Pasif takipten gelir, sayaçtan bağımsızdır; Bugün kartıyla aynı sıklıkta
+  yenilenir.
 
 **"En çok kullanılan" kartı:** Bugünün ilk 3 uygulaması, gerçek ikon ve
-dostane adla. Yanında Aktivite'ye giden "Tüm aktivite →" bağlantısı bulunur.
+dostane adla. Başlıkta Aktivite'ye giden "Tümü →" bağlantısı bulunur
+(Aktivite ekranı gelince).
 
-**Not alanı:** "Bugün ne yaptın? Kısa bir not ekle…". Tıklayınca çok satıra
-açılır. **Otomatik kaydedilir:** yazarken kısa bir gecikmeyle, odaktan
-çıkınca ve uygulama kapanırken. Kaydet düğmesi yok. v1'deki "kaydetmeden
-çıkınca not kaybolur" hatası böylece tasarım gereği kapanır.
+**Not kartı:** "Bugün ne yaptın? Kısa bir not ekle…". Kartın içi çok
+satırlı yazı alanıdır; uzun not kart içinde kayar. **Otomatik kaydedilir:**
+yazarken kısa bir gecikmeyle, odaktan çıkınca ve uygulama kapanırken.
+Kaydet düğmesi yok. v1'deki "kaydetmeden çıkınca not kaybolur" hatası
+böylece tasarım gereği kapanır.
 
 ### 6.3 Sayaç davranışı (engine kuralları)
 - **Aynı anda tek sayaç çalışır.** Başka bir sayaç seçilince öncekinin
@@ -283,7 +367,7 @@ açılır. **Otomatik kaydedilir:** yazarken kısa bir gecikmeyle, odaktan
 - **Odak toplamı gün boyu birikir.** Durdurup başlatınca kaldığı yerden
   devam eder. Yerel gece yarısında yeni gün başlar. Gece yarısını geçen
   oturum muhasebede iki güne bölünür.
-- **Seçiciyle geçiş (benim kararım):** Önceki sayaç çalışıyorsa yenisi
+- **Seçimle geçiş (benim kararım):** Odak kartında başka bir satır seçilince: önceki sayaç çalışıyorsa yenisi
   çalışarak başlar, duraklatılmışsa yenisi de duraklatılmış bekler.
   Odaklar sayfasındaki "Başlat" her zaman çalıştırarak başlatır ve Sayaç ekranına götürür.
 - **Açılış (benim kararım):** Uygulama her açılışta duraklatılmış, sıfırdaki
@@ -309,8 +393,8 @@ Her odağın **günlük sayılan saniyesi** temiz biçimde saklanır. Bu, v1'in
 - İlk açılışta hazır bir **"Çalışma"** odağı vardır: "sadece bunlar sayılır",
   öğesi Çalışma kategorisi, hedefi yok. v1'den gelen kullanıcıda hedefi
   v1'deki `default_goal_seconds` olur (§9).
-- Seçicide odak listesi her zaman görünür. Sadece Serbest ve Çalışma olsa da
-  seçici yerinde durur. Böylece mockup'taki düzen sabit kalır.
+- Odak kartı her zaman görünür. Sadece Serbest ve Çalışma olsa da kart
+  yerinde durur. Böylece ana ekranın düzeni sabit kalır.
 - **Benim kararım:** Silinen odağın geçmişi kaybolmaz. Oturumlar adın o anki
   kopyasını taşır; odak "silinmiş" olarak işaretlenir.
 
@@ -326,7 +410,9 @@ Her odağın **günlük sayılan saniyesi** temiz biçimde saklanır. Bu, v1'in
 - **Odak düzenleyici** (oluştur/düzenle) henüz çizilmedi. Planda o adıma
   gelince mockup'ı yapılıp kullanıcıya onaylatılacak. İçeriği belli: ad;
   mod; son görülen uygulamalardan ikonlu ve aramalı seçim; kategori seçimi;
-  isteğe bağlı hedef.
+  isteğe bağlı hedef. Ana ekranın üstünde iletişim penceresi olarak açılır:
+  Odak kartındaki "+ Yeni odak"tan (kaydedilen odak hemen seçilir) ve
+  Odaklar sayfasından. Görselde bir ilk taslağı var; kesin hali Plan 2'de onaylanır.
 
 ### 6.6 Mini pencere (mini widget)
 Onaylı görünüm:
@@ -622,7 +708,8 @@ Platform katmanı (trait + sistem başına uygulama)  ← önplan penceresi, bo�
   - kapsam: sayaç kuralları, boşta, uyku boşluğu, gece yarısı bölünmesi,
     odak izin/yasak mantığı, kategori eşleşmesi, migration, v1 içe aktarma
     (örnek v1 veritabanıyla).
-- **Arayüz:** bileşen testleri (halka oranları, seçici klavye gezintisi,
+- **Arayüz:** bileşen testleri (halka oranları, Odak kartı klavye gezintisi, kolon
+  genişlikleri,
   düğme durumları, not otomatik kaydı).
 - **Gerçek uygulama:**
   - Windows'ta elle doğrulama ve ekran görüntüsü kontrolü;
@@ -645,7 +732,8 @@ Her adım çalışır halde biter.
 2. Platform katmanı + pasif takip + boşta + SQLite aralıkları
    (önce Windows; macOS/Linux uygulamaları CI'da derlenir).
 3. Engine sayacı (Serbest) + Sayaç ekranı (halka, düğmeler, kartlar, not) + tray + tek örnek.
-4. Odak modeli + seçici + Odaklar sayfası + odak düzenleyici (mockup onayıyla) + hazır Çalışma kategorisi/odağı.
+   Ardından ana ekran düzeni C + turkuaz + "Bu hafta" kartı (2026-12-17).
+4. Odak modeli + Odak kartı + Odaklar sayfası + odak düzenleyici (mockup onayıyla) + hazır Çalışma kategorisi/odağı.
 5. Kategoriler + kural düzenleyici + hazır set.
 6. Aktivite (özet, grafikler, gün/7/30, oturumlar, not, manuel düzeltme).
 7. Zaman Çizelgesi.
@@ -686,6 +774,6 @@ Dil sunucuları: rust-analyzer-lsp, typescript-lsp (proje kapsamında kurulu).
 - Klasör yapısının ayrıntısı. Önerilen: `src/` arayüz, `src-tauri/` kabuk,
   `crates/core` çekirdek.
 - Hazır kategori setinin tam içeriği ve kural eşitlik çözümü.
-- Animasyon süreleri, pencere boyutları, dar pencere kırılım noktası.
+- Animasyon süreleri, dar pencere kırılım noktası, büyütme oranının üst sınırı.
 - Zaman Çizelgesi'nin çizim tekniği (SVG/canvas) ve yakınlaştırma ayrıntısı.
 - Test araçları ve CI ayrıntıları.

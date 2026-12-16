@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="tr">
+<!-- Onaylı ana ekran (2026-12-17): düzen C + turkuaz. Tarayıcıda açılır. -->
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:var(--font-sans,system-ui,sans-serif);color:var(--foreground,#171717);background:var(--background,#fff)}
+.ctl{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:8px}
+.grp{display:flex;gap:4px;flex-wrap:wrap}
+.ctl button{font:inherit;font-size:13px;padding:5px 10px;border-radius:var(--radius,8px);border:1px solid var(--border,#e5e5e5);background:var(--card,#fff);color:var(--card-foreground,#171717);cursor:pointer}
+.ctl button[aria-pressed=true]{background:var(--primary,#171717);color:var(--primary-foreground,#fff);border-color:transparent}
+.ctl button[aria-pressed=false]:hover{background:var(--accent,#f5f5f5);color:var(--accent-foreground,#171717)}
+#cap{font-size:13.5px;color:var(--muted-foreground,#737373);margin:0 0 10px;line-height:1.5}
+#cap b{color:var(--foreground,#171717);font-weight:600}
+#stage{position:relative;overflow:hidden;border-radius:var(--radius,8px);border:1px solid var(--border,#e5e5e5)}
+.hint{font-size:12.5px;color:var(--muted-foreground,#737373);margin:8px 0 0;line-height:1.5}
+
+/* mock of the app: fixed "Sakin Teal" palette from the spec, scoped here */
+.app{--bg:#FAFAFA;--side:#F4F4F5;--card:#FFFFFF;--fg:#18181B;--mfg:#71717A;--bd:#E4E4E7;--soft:#EDEDF0;--acc:#22D3EE;--onacc:#083344;--acct:#0E7490;--accbg:rgba(34,211,238,.14);--wkb:rgba(34,211,238,.38);--g1:#22D3EE;--g2:#0891B2;
+  position:absolute;top:0;left:0;transform-origin:0 0;display:flex;background:var(--bg);color:var(--fg);font-family:Inter,system-ui,sans-serif;font-size:13px}
+.app.deep{--acc:#0E7490;--onacc:#FFFFFF;--acct:#0E7490;--accbg:rgba(14,116,144,.10);--wkb:rgba(14,116,144,.28);--g1:#22D3EE;--g2:#0E7490}
+.app.dk{--bg:#1E1E1E;--side:#181818;--card:#252526;--fg:#E6E6E6;--mfg:#9D9D9D;--bd:#333335;--soft:#2D2D30;--acct:#22D3EE;--accbg:rgba(34,211,238,.12);--wkb:rgba(34,211,238,.3);--g1:#0E7490;--g2:#67E8F9}
+.app.dk .newf{border-color:#3F3F46}
+.app button{font-family:inherit}
+.side{width:176px;flex:none;background:var(--side);border-right:1px solid var(--bd);display:flex;flex-direction:column;padding:12px 8px;box-sizing:border-box}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13.5px;padding:6px 8px 14px}
+.logo{width:16px;height:16px;border-radius:4px;background:var(--acc)}
+.pn{margin-left:auto;color:var(--mfg);display:flex}
+.nv{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;font-size:13px}
+.nv.on{background:var(--soft);font-weight:500}
+.nv.bottom{margin-top:auto}
+.right{flex:1;display:flex;flex-direction:column;min-width:0}
+.tb{height:36px;flex:none;display:flex;justify-content:flex-end;align-items:center;gap:22px;padding:0 16px;color:var(--mfg)}
+.m{flex:1;min-height:0;padding:8px 24px 24px;box-sizing:border-box}
+
+.timer{display:flex;flex-direction:column;align-items:center}
+.chip{display:flex;align-items:center;gap:7px;border:1px solid var(--bd);background:var(--card);border-radius:8px;padding:6px 11px;font-size:12.5px;font-weight:500;margin-bottom:22px}
+.status{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mfg);margin-top:14px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px rgba(34,211,238,.25)}
+.btns{display:flex;gap:14px;align-items:center;margin-top:18px}
+.btns button{border:0;display:grid;place-items:center;cursor:pointer}
+.b2{width:54px;height:54px;border-radius:12px;background:var(--soft);color:var(--fg)}
+.b1{width:70px;height:70px;border-radius:14px;background:var(--acc);color:var(--onacc)}
+
+.ring{position:relative;flex:none}
+.ring .tr,.ring .arc{position:absolute;inset:0;border-radius:50%;
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--b)),#000 calc(100% - var(--b) + .5px));
+          mask:radial-gradient(farthest-side,transparent calc(100% - var(--b)),#000 calc(100% - var(--b) + .5px))}
+.ring .tr{background:var(--soft)}
+.ring .arc{background:conic-gradient(var(--g1),var(--g2) var(--deg),transparent var(--deg))}
+.ring .cp{position:absolute;border-radius:50%;transform:translate(-50%,-50%)}
+.ring .tk{position:absolute;left:50%;top:-13px;width:2px;height:9px;margin-left:-1px;border-radius:1px;background:var(--fg)}
+.ring .ctr{position:absolute;inset:0;display:grid;place-items:center}
+.ring .ctr span{font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+
+.card{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;min-height:0;box-sizing:border-box}
+.card header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;white-space:nowrap}
+.card h3{margin:0;font-size:12px;font-weight:500;color:var(--mfg)}
+.lnk{font-size:11.5px;color:var(--acct)}
+.kv{display:flex;justify-content:space-between;align-items:center;height:24px}
+.kv>span:first-child{font-weight:500}
+.mfg{color:var(--mfg);font-variant-numeric:tabular-nums}
+.app .ap{display:flex;align-items:center;gap:8px}
+.ap i{width:16px;height:16px;border-radius:4px;color:#fff;font-size:8px;font-style:normal;font-weight:600;display:grid;place-items:center;flex:none}
+.fn,.kv>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side.nar{width:52px;align-items:center}
+.side.nar .brand{padding:6px 0 14px}
+.note{flex:1;color:var(--mfg);font-size:12.5px;min-height:20px}
+.grow{flex:1}
+
+.flist{display:flex;flex-direction:column;gap:2px}
+.frow{all:unset;box-sizing:border-box;display:grid;grid-template-columns:16px 1fr auto;align-items:center;column-gap:8px;padding:6px;border-radius:6px;cursor:pointer}
+.frow:hover{background:var(--bg)}
+.frow:focus-visible,.newf:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.frow.sel{background:var(--accbg);color:var(--acct)}
+.frow.sel .fn{font-weight:600}
+.frow .bar{grid-column:2/4;height:3px;border-radius:2px;background:var(--soft);margin-top:5px;overflow:hidden}
+.frow .bar i{display:block;height:100%;background:var(--g2)}
+.newf{all:unset;box-sizing:border-box;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:6px;height:30px;border:1px dashed #D4D4D8;border-radius:6px;color:var(--mfg);font-size:12.5px;cursor:pointer}
+.newf:hover{color:var(--acct);border-color:var(--acc)}
+
+.wk{flex:1;min-height:70px;display:flex;gap:6px}
+.wc{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;color:var(--mfg)}
+.wa{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.wb{width:100%;max-width:22px;border-radius:3px 3px 0 0;background:var(--wkb)}
+.wb.today{background:var(--acc)}
+
+.lA{display:flex;justify-content:center;overflow:hidden}
+.colA{width:560px;display:flex;flex-direction:column}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.lB{display:grid;grid-template-columns:1fr 340px;gap:24px}
+.cl{display:flex;align-items:center;justify-content:center}
+.cr{display:flex;flex-direction:column;gap:10px;min-height:0}
+.lC{display:grid;grid-template-columns:250px 1fr 270px;grid-template-rows:1fr auto;gap:16px}
+.c1,.c3{display:flex;flex-direction:column;gap:10px;min-height:0}
+.c1{grid-row:1/3}
+.c1 .card:last-child,.c3 .card:first-child{flex:1}
+.c2{display:flex;align-items:center;justify-content:center}
+.c4{grid-column:2/4}
+
+.ovl{position:absolute;inset:0;background:rgba(24,24,27,.28);display:grid;place-items:center;z-index:5}
+.dlg{width:380px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:18px;box-shadow:0 12px 32px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:12px}
+.dlg h4{margin:0;font-size:15px;font-weight:600}
+.fld{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mfg)}
+.fld input{font:inherit;font-size:13px;color:var(--fg);border:1px solid var(--bd);border-radius:6px;padding:7px 9px;background:var(--bg)}
+.seg{display:flex;border:1px solid var(--bd);border-radius:7px;padding:2px;gap:2px}
+.seg span{flex:1;text-align:center;padding:6px;border-radius:5px;color:var(--mfg)}
+.seg .on{background:var(--soft);color:var(--fg);font-weight:500}
+.pick{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pick .ap{border:1px solid var(--bd);border-radius:6px;padding:4px 8px;color:var(--fg)}
+.act{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+.act button{font-size:12.5px;border-radius:7px;padding:7px 12px;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--fg)}
+.act .pri{background:var(--acc);color:var(--onacc);border-color:transparent}
+</style>
+</head>
+<body>
+<div class="ctl">
+  <div class="grp">
+    <button data-t="0">Açık tema</button>
+    <button data-t="1">Koyu tema</button>
+  </div>
+  <div class="grp">
+    <button data-size="X">En küçük 720×680</button>
+    <button data-size="S">Varsayılan 960×760</button>
+    <button data-size="L">Tam ekran 1920×1040</button>
+  </div>
+</div>
+<p id="cap"></p>
+<div id="stage"></div>
+<p class="hint">Odak kartındaki satırlara tıklayın: halka, süre ve durum satırı o odağa göre değişir. "+ Yeni odak" düzenleyici taslağını açar; ▶/⏸ ve ↺/■ de çalışır. Saat ilerlemez, bu sadece bir taslak.</p>
+
+<script>
+const IC={
+  timer:'<line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/>',
+  target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  chart:'<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+  cal:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
+  layers:'<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+  play:'<polygon points="6 3 20 12 6 21 6 3" fill="currentColor"/>',
+  pause:'<rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor"/><rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor"/>',
+  reset:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+  stop:'<rect width="14" height="14" x="5" y="5" rx="2" fill="currentColor"/>',
+  plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+  panel:'<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/>',
+  min:'<path d="M5 12h14"/>', max:'<rect width="14" height="14" x="5" y="5" rx="1"/>', x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'
+};
+const ic=(n,s=16)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MIN=60e3, HR=60*MIN;
+const pad=n=>String(n).padStart(2,'0');
+const clock=ms=>{const s=Math.floor(ms/1000);return `${Math.floor(s/3600)}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`};
+const dur=ms=>{const m=Math.floor(ms/MIN);if(m<1)return'<1dk';const h=Math.floor(m/60),r=m%60;return h?(r?`${h}sa ${r}dk`:`${h}sa`):`${r}dk`};
+
+const F={
+  free:{name:'Serbest',ms:42*MIN+10e3,goal:0,status:'Sayıyor · başlangıç 13:12'},
+  calisma:{name:'Çalışma',ms:70*MIN+5e3,goal:0,status:'Sayıyor · VS Code'},
+  ders:{name:'Ders',ms:192*MIN+5e3,goal:4*HR,status:'Sayıyor · VS Code'}
+};
+const order=['free','calisma','ders'];
+const S={fix:true,dark:false,deep:true,size:'L',f:'ders',run:true,editor:false};
+
+function ring(sz,deg,tick,t){
+  const b=Math.max(12,Math.round(sz*.055)),r=sz/2,rc=r-b/2,th=deg*Math.PI/180;
+  const cap=(x,y,c)=>`<i class="cp" style="width:${b}px;height:${b}px;left:${x}px;top:${y}px;background:var(${c})"></i>`;
+  const caps=deg>0?cap(r,b/2,'--g1')+cap(r+rc*Math.sin(th),r-rc*Math.cos(th),'--g2'):'';
+  return `<div class="ring" role="img" aria-label="${t}" style="width:${sz}px;height:${sz}px;--deg:${deg}deg;--b:${b}px"><div class="tr"></div><div class="arc"></div>${caps}${tick?'<i class="tk"></i>':''}<div class="ctr"><span style="font-size:${Math.round(sz*.16)}px">${t}</span></div></div>`;
+}
+function timer(sz){
+  const f=F[S.f],free=S.f==='free';
+  const deg=f.goal?Math.min(f.ms/f.goal,1)*360:(f.ms%HR)/HR*360;
+  return `<div class="timer">
+    <div class="chip">${ic(free?'timer':'target',14)}${esc(f.name)}${f.goal?`<span class="mfg">· hedef ${dur(f.goal)}</span>`:''}</div>
+    ${ring(sz,deg,!!f.goal,clock(f.ms))}
+    <div class="status">${S.run?'<span class="dot"></span>'+f.status:'Duraklatıldı'}</div>
+    <div class="btns">
+      <button class="b2" data-act="${free?'reset':'end'}" title="${free?'Sıfırla (R)':'Odağı bitir'}">${ic(free?'reset':'stop',free?18:16)}</button>
+      <button class="b1" data-act="toggle" title="Başlat/Duraklat (Boşluk)">${ic(S.run?'pause':'play',22)}</button>
+    </div></div>`;
+}
+const card=(title,body,extra='',cls='')=>`<section class="card ${cls}"><header><h3>${title}</h3>${extra}</header>${body}</section>`;
+const kv=(k,v)=>`<div class="kv"><span>${k}</span><span class="mfg">${v}</span></div>`;
+const today=()=>card('Bugün',kv('Çalışma','2sa 40dk')+kv('Çalışma dışı','35dk')+kv('Boşta','12dk'));
+const APPS=[['VS Code','#2563EB','VS','1sa 52dk'],['Google Chrome','#DB2777','GC','48dk'],['Obsidian','#7C3AED','Ob','22dk']];
+const apps=()=>card('En çok kullanılan',APPS.map(([n,c,i,v])=>`<div class="kv"><span class="ap"><i style="background:${c}">${i}</i>${n}</span><span class="mfg">${v}</span></div>`).join(''),'<span class="lnk">Tümü →</span>');
+const note=(cls='grow')=>card('Not','<div class="note">Bugün ne yaptın? Kısa bir not ekle…</div>','',cls);
+function focus(){
+  const rows=order.map(k=>{const f=F[k],sel=k===S.f;
+    const right=k==='free'?'':f.goal&&!S.fix?`${dur(f.ms)} / ${dur(f.goal)}`:dur(f.ms);
+    const bar=f.goal?`<span class="bar"><i style="width:${Math.min(100,f.ms/f.goal*100)}%"></i></span>`:'';
+    return `<button class="frow${sel?' sel':''}" data-f="${k}" aria-pressed="${sel}">${ic(k==='free'?'timer':'target',14)}<span class="fn">${esc(f.name)}</span><span class="mfg">${right}</span>${bar}</button>`}).join('');
+  return card('Odak',`<div class="flist">${rows}</div><button class="newf" data-act="new">${ic('plus',14)} Yeni odak</button>`,'<span class="lnk">Yönet →</span>');
+}
+function week(){
+  const d=[3.2,4.1,2.5,2.67,0,0,0],L=['Pt','Sa','Ça','Pe','Cu','Ct','Pz'];
+  return card('Bu hafta',`<div class="wk">${d.map((v,i)=>`<div class="wc"><div class="wa"><div class="wb${i===3?' today':''}" style="height:${v/4.5*100}%"></div></div><span>${L[i]}</span></div>`).join('')}</div>`,'<span class="mfg">12sa 28dk</span>');
+}
+const side=nar=>`<aside class="side${nar?' nar':''}"><div class="brand"><i class="logo"></i>${nar?'':`StudyTracker<span class="pn">${ic('panel',16)}</span>`}</div>
+  ${[['timer','Sayaç',1],['target','Odaklar'],['chart','Aktivite'],['cal','Zaman Çizelgesi'],['layers','Kategoriler']].map(([i,n,a])=>`<div class="nv${a?' on':''}">${ic(i,16)}${nar?'':n}</div>`).join('')}
+  <div class="nv bottom">${ic('gear',16)}${nar?'':'Ayarlar'}</div></aside>`;
+const tb=()=>`<div class="tb">${ic('min',14)}${ic('max',13)}${ic('x',14)}</div>`;
+const clamp=(lo,v,hi)=>Math.min(hi,Math.max(lo,v));
+function main(lw,lh,sw){
+  const mw=lw-sw-48, mh=lh-36-32;
+  // fixed: side columns shrink with the window (same caps as full screen), the ring keeps the space
+  const L=S.fix?clamp(200,mw*.22,250):250, R=S.fix?clamp(190,mw*.23,270):270;
+  const rs=Math.max(140,Math.min(320,mw-L-R-32-24,mh-280));
+  return `<main class="m lC" style="grid-template-columns:${L}px 1fr ${R}px"><div class="c1">${today()}${focus()}</div><div class="c2">${timer(rs)}</div><div class="c3">${week()}${apps()}</div><div class="c4">${note('')}</div></main>`;
+}
+function editor(){return `<div class="ovl"><div class="dlg" role="dialog" aria-label="Yeni odak">
+  <h4>Yeni odak</h4>
+  <label class="fld">Ad<input id="fname" value="Proje"></label>
+  <div class="fld">Ne sayılsın?<div class="seg"><span class="on">Sadece bunlar sayılır</span><span>Bunlar hariç her şey</span></div></div>
+  <div class="fld">Uygulamalar ve kategoriler<div class="pick"><span class="ap"><i style="background:#2563EB">VS</i>VS Code</span><span class="ap"><i style="background:#0EA5E9">Fi</i>Figma</span><span class="newf" style="margin:0;height:26px;padding:0 8px">${ic('plus',12)} Ekle</span></div></div>
+  <label class="fld">Günlük hedef (isteğe bağlı, sa:dk)<input id="fgoal" value="2:00"></label>
+  <div class="act"><button data-act="cancel">Vazgeç</button><button class="pri" data-act="save">Kaydet ve seç</button></div>
+</div></div>`}
+
+const CAP2='<b>Açık tema.</b> Aynı turkuaz ailesi: büyük düğme ve yazılar koyu turkuaz #0E7490 (beyaz ikon okunuyor), halka #22D3EE ile başlayıp koyu turkuaza doğru belirginleşiyor. Koyu temada her şey #22D3EE kalıyor.';
+const CAPD='<b>Koyu tema.</b> #22D3EE vurgu, düğme ikonu koyu. Bu renk koyu zeminde en iyi halinde.';
+const SIZES={X:[720,680],S:[960,760],L:[1920,1040]};
+const stage=document.getElementById('stage');
+function render(){
+  const [W,H]=SIZES[S.size],z=Math.max(1,H/760),lw=Math.round(W/z),lh=Math.round(H/z),fit=stage.clientWidth/W,sw=W<=860?52:176;
+  stage.style.height=Math.round(H*fit)+'px';
+  stage.innerHTML=`<div class="app${S.dark?" dk":S.deep?" deep":""}" style="width:${lw}px;height:${lh}px;transform:scale(${z*fit})">${side(sw===52)}<div class="right">${tb()}${main(lw,lh,sw)}</div>${S.editor?editor():''}</div>`;
+  document.getElementById('cap').innerHTML=S.dark?CAPD:CAP2;
+  document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===String(+S.deep)));
+  document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===String(+S.dark)));
+  document.querySelectorAll('[data-size]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.size===S.size));
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-t],[data-p],[data-size],[data-f],[data-act]');if(!t)return;
+  if(t.dataset.t)S.dark=t.dataset.t==='1';
+  else if(t.dataset.p)S.deep=t.dataset.p==='1';
+  else if(t.dataset.size)S.size=t.dataset.size;
+  else if(t.dataset.f)S.f=t.dataset.f;
+  else{const a=t.dataset.act;
+    if(a==='toggle')S.run=!S.run;
+    else if(a==='reset')F.free.ms=0;
+    else if(a==='end'){S.f='free';F.free.ms=0;S.run=false}
+    else if(a==='new')S.editor=true;
+    else if(a==='cancel')S.editor=false;
+    else if(a==='save'){
+      const name=document.getElementById('fname').value.trim()||'Yeni odak';
+      const g=/^(\d{1,2}):(\d{2})$/.exec(document.getElementById('fgoal').value.trim());
+      const key='n'+order.length;
+      F[key]={name,ms:0,goal:g?(+g[1]*60+ +g[2])*MIN:0,status:'Sayıyor · VS Code'};
+      order.push(key);S.f=key;S.editor=false;
+    }}
+  render();
+});
+let lastW=0;
+new ResizeObserver(()=>{if(stage.clientWidth!==lastW){lastW=stage.clientWidth;render()}}).observe(stage);
+render();
+</script>
+</body>
+</html>
