@@ -33,8 +33,12 @@ impl AwayReason {
 pub struct Tracker {
     idle_threshold_ms: Millis,
     last_tick: Option<Millis>,
-    /// Retroactive idle never reaches before this instant (start, wake, clock jump).
-    resume_ms: Millis,
+    /// Last user input; only moves forward between resume points, so one bogus idle
+    /// reading (user-idle's u32 wrap) cannot pull it back and wipe the period.
+    last_input: Millis,
+    /// Retroactive idle never reaches before this instant (start, wake, clock jump,
+    /// end of the last idle span).
+    since_floor: Millis,
     /// Lowest window_spans id written since the last resume point.
     floor_id: i64,
     /// (id, app_key, title) of the span being extended.
@@ -47,7 +51,8 @@ impl Tracker {
         Tracker {
             idle_threshold_ms,
             last_tick: None,
-            resume_ms: 0,
+            last_input: 0,
+            since_floor: 0,
             floor_id: 0,
             open_span: None,
             open_idle: None,
@@ -61,14 +66,14 @@ impl Tracker {
         let resumed = match self.last_tick {
             None => true,
             // shortcut: a backwards clock jump can overlap old spans; revisit if users report double counting
-            Some(last) if now - last > MAX_GAP_MS || now < last => {
+            Some(last) if is_gap(last, now) => {
                 self.close_open(db, last)?;
                 true
             }
             Some(_) => false,
         };
         if resumed {
-            self.resume_ms = now;
+            self.since_floor = now;
             self.floor_id = db.conn().query_row(
                 "SELECT IFNULL(MAX(id), 0) + 1 FROM window_spans",
                 [],
@@ -77,9 +82,19 @@ impl Tracker {
         }
 
         // 2. Away?
+        if let Some(i) = s.idle_ms {
+            let input = now - i;
+            self.last_input = if resumed {
+                input
+            } else {
+                input.max(self.last_input)
+            };
+        } else if resumed {
+            self.last_input = now;
+        }
         let away = if s.locked == Some(true) {
             Some(AwayReason::Locked)
-        } else if s.idle_ms.is_some_and(|i| i >= self.idle_threshold_ms) {
+        } else if s.idle_ms.is_some() && now - self.last_input >= self.idle_threshold_ms {
             Some(AwayReason::Idle)
         } else {
             None
@@ -89,7 +104,7 @@ impl Tracker {
             // 3. Away.
             Some(reason) => match self.open_idle {
                 None => {
-                    let since = (now - s.idle_ms.unwrap_or(0)).max(self.resume_ms);
+                    let since = self.last_input.max(self.since_floor);
                     let c = db.conn();
                     c.execute(
                         "UPDATE window_spans SET end_ms = ?1
@@ -114,6 +129,7 @@ impl Tracker {
             None => {
                 if let Some((id, _)) = self.open_idle.take() {
                     set_end(db, "idle_spans", id, now)?;
+                    self.since_floor = now;
                 }
                 match (&self.open_span, &s.fg) {
                     (Some((id, key, title)), Some(fg))
@@ -152,9 +168,13 @@ impl Tracker {
         Ok(away)
     }
 
-    /// Closes the open window and idle spans at `now`.
+    /// Closes the open window and idle spans at `now`, or at the last tick after a gap.
     pub fn finish(&mut self, db: &Db, now: Millis) -> Result<()> {
-        self.close_open(db, now)
+        let at = match self.last_tick {
+            Some(last) if is_gap(last, now) => last,
+            _ => now,
+        };
+        self.close_open(db, at)
     }
 
     fn close_open(&mut self, db: &Db, at: Millis) -> Result<()> {
@@ -166,6 +186,11 @@ impl Tracker {
         }
         Ok(())
     }
+}
+
+/// Sleep or a clock jump: time since `last` is not counted.
+fn is_gap(last: Millis, now: Millis) -> bool {
+    now - last > MAX_GAP_MS || now < last
 }
 
 fn set_end(db: &Db, table: &str, id: i64, end: Millis) -> Result<()> {
@@ -443,6 +468,76 @@ mod tests {
         assert_eq!(spans(&db), [r("Code.exe", 0, 1500)]);
     }
 
+    #[test]
+    fn finish_after_gap_closes_at_last_tick() {
+        let (db, mut tr) = setup();
+        tick(&mut tr, &db, s(0, Some(code("a.rs")), 0));
+        tick(&mut tr, &db, s(1000, Some(code("a.rs")), 0));
+        tr.finish(&db, 3_601_000).unwrap();
+        assert_eq!(spans(&db), [r("Code.exe", 0, 1000)]);
+    }
+
+    #[test]
+    fn finish_with_clock_behind_last_tick_never_ends_before_start() {
+        let (db, mut tr) = setup();
+        tick(&mut tr, &db, s(10_000, Some(code("a.rs")), 0));
+        tick(&mut tr, &db, s(11_000, Some(code("a.rs")), 0));
+        tr.finish(&db, 5_000).unwrap();
+        assert_eq!(spans(&db), [r("Code.exe", 10_000, 11_000)]);
+    }
+
+    #[test]
+    fn bogus_huge_idle_reading_mid_session_changes_nothing() {
+        let (db, mut tr) = setup();
+        for t in (0..=10_000).step_by(1000) {
+            tick(&mut tr, &db, s(t, Some(code("a.rs")), 500));
+        }
+        // user-idle reports u32::MAX ms when input lands between its two OS calls.
+        assert_eq!(
+            tick(&mut tr, &db, s(11_000, Some(code("a.rs")), 4_294_967_295)),
+            None
+        );
+        assert_eq!(spans(&db), [r("Code.exe", 0, 11_000)]);
+        assert!(idles(&db).is_empty());
+    }
+
+    #[test]
+    fn idle_after_backwards_jump_keeps_spans_from_before_the_jump() {
+        let (db, mut tr) = setup();
+        for t in (10_000..=20_000).step_by(1000) {
+            tick(&mut tr, &db, s(t, Some(code("a.rs")), 0));
+        }
+        // The clock jumps back to 5_000, then no input until idle reaches the threshold.
+        for t in (5_000..=305_000).step_by(1000) {
+            tick(&mut tr, &db, s(t, Some(code("a.rs")), t - 5_000));
+        }
+        assert_eq!(spans(&db), [r("Code.exe", 10_000, 20_000)]);
+        assert_eq!(idles(&db), [r("idle", 5_000, 305_000)]);
+    }
+
+    #[test]
+    fn idle_after_input_less_unlock_starts_where_the_lock_ended() {
+        let (db, mut tr) = setup();
+        for t in (0..=10_000).step_by(1000) {
+            tick(&mut tr, &db, s(t, Some(code("a.rs")), 0));
+        }
+        // Locked until 20_000, then unlocked without input (e.g. Windows Hello).
+        for t in (11_000..=310_000).step_by(1000) {
+            let sample = Sample {
+                now: t,
+                fg: Some(code("a.rs")),
+                idle_ms: Some(t - 10_000),
+                locked: Some(t <= 20_000),
+            };
+            tick(&mut tr, &db, sample);
+        }
+        assert_eq!(
+            idles(&db),
+            [r("locked", 10_000, 21_000), r("idle", 21_000, 310_000)]
+        );
+        assert_eq!(spans(&db), [r("Code.exe", 0, 10_000)]);
+    }
+
     // Beyond the brief: lock the controller rulings on reason change, finish and icon.
     #[test]
     fn reason_change_splits_idle_span_and_finish_closes_it() {
@@ -450,21 +545,24 @@ mod tests {
         for t in (0..=10_000).step_by(1000) {
             tick(&mut tr, &db, s(t, Some(code("a.rs")), 0));
         }
-        let locked = Sample {
-            now: 11_000,
-            fg: None,
-            idle_ms: Some(1_000),
-            locked: Some(true),
-        };
-        assert_eq!(tick(&mut tr, &db, locked), Some(AwayReason::Locked));
+        // Idle grows with the clock; the lock ends once idle reaches the threshold.
+        for t in (11_000..310_000).step_by(1000) {
+            let locked = Sample {
+                now: t,
+                fg: None,
+                idle_ms: Some(t - 10_000),
+                locked: Some(true),
+            };
+            assert_eq!(tick(&mut tr, &db, locked), Some(AwayReason::Locked));
+        }
         assert_eq!(
-            tick(&mut tr, &db, s(12_000, None, THRESHOLD)),
+            tick(&mut tr, &db, s(310_000, None, THRESHOLD)),
             Some(AwayReason::Idle)
         );
-        tr.finish(&db, 12_500).unwrap();
+        tr.finish(&db, 310_500).unwrap();
         assert_eq!(
             idles(&db),
-            [r("locked", 10_000, 12_000), r("idle", 12_000, 12_500)]
+            [r("locked", 10_000, 310_000), r("idle", 310_000, 310_500)]
         );
         assert_eq!(spans(&db), [r("Code.exe", 0, 10_000)]);
     }
