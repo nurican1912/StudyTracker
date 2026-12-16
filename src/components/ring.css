@@ -1,0 +1,78 @@
+/* inherits: true so children of the root that sets --deg inline see the value */
+@property --deg {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+.st-ring {
+  position: relative;
+  width: 240px;
+  height: 240px;
+}
+.st-ring[data-wrapping="true"] {
+  transition: --deg 600ms ease;
+}
+
+.st-ring-track,
+.st-ring-arc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 16px), #000 calc(100% - 15.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 16px), #000 calc(100% - 15.5px));
+}
+.st-ring-track {
+  background: var(--st-track);
+}
+.st-ring-arc {
+  background: conic-gradient(var(--st-g1), var(--st-g2) var(--deg), transparent var(--deg));
+}
+
+/* caps sit on the band's centre line: 8px below the top edge */
+.st-ring-cap {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border-radius: 50%;
+}
+.st-ring-cap-start {
+  background: var(--st-g1);
+}
+.st-ring-end {
+  position: absolute;
+  inset: 0;
+  transform: rotate(var(--deg));
+}
+.st-ring-cap-end {
+  background: var(--st-g2);
+}
+.st-ring[data-empty="true"] .st-ring-cap,
+.st-ring[data-empty="true"] .st-ring-end {
+  display: none;
+}
+
+.st-ring-tick {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  width: 2px;
+  height: 9px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--st-fg);
+}
+
+.st-ring-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 46px;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
