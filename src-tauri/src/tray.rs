@@ -1,0 +1,207 @@
+//! Tray strings, tooltip text, tray construction and change-only updates.
+use std::collections::HashMap;
+use std::sync::Mutex;
+use studytracker_core::engine::Snapshot;
+use studytracker_core::time::format_clock;
+use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
+use tauri::{AppHandle, Manager, Wry};
+
+const TR: &str = include_str!("../../src/locales/tr.json");
+const EN: &str = include_str!("../../src/locales/en.json");
+
+pub struct TrayStrings {
+    pub show: String,
+    pub hide: String,
+    pub start: String,
+    pub pause: String,
+    pub quit: String,
+}
+
+impl TrayStrings {
+    /// `tr`, `tr-*` and `tr_*` select Turkish; anything else is English.
+    pub fn for_lang(lang: &str) -> TrayStrings {
+        let is_tr = lang == "tr" || lang.starts_with("tr-") || lang.starts_with("tr_");
+        let map: HashMap<String, String> =
+            serde_json::from_str(if is_tr { TR } else { EN }).unwrap_or_default();
+        let get = |k: &str| map.get(k).cloned().unwrap_or_default();
+        TrayStrings {
+            show: get("tray.show"),
+            hide: get("tray.hide"),
+            start: get("tray.start"),
+            pause: get("tray.pause"),
+            quit: get("tray.quit"),
+        }
+    }
+}
+
+pub fn tooltip(snap: &Snapshot) -> String {
+    format!("StudyTracker · {}", format_clock(snap.timer.elapsed_ms))
+}
+
+/// What the tray currently shows; `None` forces the next refresh to write it.
+#[derive(Default)]
+struct Shown {
+    tooltip: String,
+    running: Option<bool>,
+    visible: Option<bool>,
+}
+
+pub struct TrayUi {
+    tray: TrayIcon,
+    window_item: MenuItem<Wry>,
+    timer_item: MenuItem<Wry>,
+    quit_item: MenuItem<Wry>,
+    strings: Mutex<TrayStrings>,
+    shown: Mutex<Shown>,
+}
+
+fn main_visible(app: &AppHandle) -> bool {
+    app.get_webview_window("main")
+        .and_then(|w| w.is_visible().ok())
+        .unwrap_or(false)
+}
+
+pub fn show_main(app: &AppHandle) {
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.show();
+        let _ = w.unminimize();
+        let _ = w.set_focus();
+    }
+}
+
+impl TrayUi {
+    /// Writes only the parts that changed since the last call.
+    pub fn refresh(&self, app: &AppHandle, snap: &Snapshot) {
+        let strings = self.strings.lock().unwrap_or_else(|e| e.into_inner());
+        let mut shown = self.shown.lock().unwrap_or_else(|e| e.into_inner());
+
+        let tip = tooltip(snap);
+        if shown.tooltip != tip {
+            let _ = self.tray.set_tooltip(Some(&tip));
+            shown.tooltip = tip;
+        }
+        let running = snap.timer.running;
+        if shown.running != Some(running) {
+            let label = if running {
+                &strings.pause
+            } else {
+                &strings.start
+            };
+            let _ = self.timer_item.set_text(label);
+            shown.running = Some(running);
+        }
+        let visible = main_visible(app);
+        if shown.visible != Some(visible) {
+            let label = if visible {
+                &strings.hide
+            } else {
+                &strings.show
+            };
+            let _ = self.window_item.set_text(label);
+            shown.visible = Some(visible);
+        }
+    }
+
+    /// Swaps the language and rewrites every label on the next refresh.
+    pub fn set_lang(&self, app: &AppHandle, lang: &str, snap: &Snapshot) {
+        {
+            let mut strings = self.strings.lock().unwrap_or_else(|e| e.into_inner());
+            *strings = TrayStrings::for_lang(lang);
+            let _ = self.quit_item.set_text(&strings.quit);
+        }
+        {
+            let mut shown = self.shown.lock().unwrap_or_else(|e| e.into_inner());
+            shown.running = None;
+            shown.visible = None;
+        }
+        self.refresh(app, snap);
+    }
+}
+
+pub fn build(app: &AppHandle) -> tauri::Result<TrayUi> {
+    let strings = TrayStrings::for_lang("en");
+    let window_item = MenuItem::with_id(app, "window", &strings.hide, true, None::<&str>)?;
+    let timer_item = MenuItem::with_id(app, "timer", &strings.start, true, None::<&str>)?;
+    let separator = PredefinedMenuItem::separator(app)?;
+    let quit_item = MenuItem::with_id(app, "quit", &strings.quit, true, None::<&str>)?;
+    let menu = Menu::with_items(app, &[&window_item, &timer_item, &separator, &quit_item])?;
+
+    let mut builder = TrayIconBuilder::new()
+        .tooltip("StudyTracker · 0:00:00")
+        .menu(&menu)
+        .show_menu_on_left_click(false)
+        .on_menu_event(|app, event| match event.id().as_ref() {
+            "window" => {
+                if main_visible(app) {
+                    if let Some(w) = app.get_webview_window("main") {
+                        let _ = w.hide();
+                    }
+                } else {
+                    show_main(app);
+                }
+            }
+            "timer" => {
+                if let Err(e) = crate::commands::toggle_and_publish(app) {
+                    eprintln!("tray toggle failed: {e}");
+                }
+            }
+            "quit" => app.exit(0),
+            _ => {}
+        })
+        .on_tray_icon_event(|tray, event| {
+            if let TrayIconEvent::Click {
+                button: MouseButton::Left,
+                button_state: MouseButtonState::Up,
+                ..
+            } = event
+            {
+                show_main(tray.app_handle());
+            }
+        });
+    if let Some(icon) = app.default_window_icon() {
+        builder = builder.icon(icon.clone());
+    }
+    let tray = builder.build(app)?;
+
+    Ok(TrayUi {
+        tray,
+        window_item,
+        timer_item,
+        quit_item,
+        strings: Mutex::new(strings),
+        shown: Mutex::new(Shown {
+            tooltip: "StudyTracker · 0:00:00".into(),
+            ..Shown::default()
+        }),
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use studytracker_core::engine::{Snapshot, TimerKind, TimerView};
+
+    #[test]
+    fn tray_strings_follow_language() {
+        assert_eq!(TrayStrings::for_lang("tr").quit, "Çıkış");
+        assert_eq!(TrayStrings::for_lang("de").quit, "Quit");
+    }
+
+    #[test]
+    fn tooltip_shows_clock() {
+        let snap = Snapshot {
+            timer: TimerView {
+                kind: TimerKind::Free,
+                running: true,
+                elapsed_ms: 5_077_000,
+                session_started_ms: Some(0),
+            },
+            foreground: None,
+            away: None,
+            tracking_supported: true,
+            now_ms: 0,
+        };
+        assert_eq!(tooltip(&snap), "StudyTracker · 1:24:37");
+    }
+}
