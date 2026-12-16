@@ -1,7 +1,7 @@
 # StudyTracker 2.0: Tasarım Belgesi
 
 Tarih: 2026-12-16 · Durum: onaylı. Ana ekran düzeni ve renk güncellemesi
-(2026-12-17; §4.5, §5, §6.1, §6.2): onay bekliyor.
+(§4.5, §5, §6.1, §6.2) 2026-12-17'de onaylandı.
 Onaylı görseller (tarayıcıda açılır):
 - **Güncel ana ekran ve renkler (2026-12-17):** düzen C, Odak kartı, turkuaz,
   açık + koyu tema, üç pencere boyutu:
@@ -182,8 +182,10 @@ Kullanıcının isteği: ekran küçük pencerede de tam ekranda da aynı görü
   `bg #1E1E1E · side #181818 · card #252526 · fg #E6E6E6 · muted-fg #9D9D9D · border #333335 · soft #2D2D30 · accent #22D3EE · on-accent #083344`
   (#083344 ikon #22D3EE üstünde 7,4:1.)
 - Halka geçişi: açık `#22D3EE → #0E7490`, koyu `#0E7490 → #67E8F9`. Uca doğru belirginleşir.
-- Seçili satır zemini: accent'in ~%10'u. Haftalık grafikte geçmiş günler
-  accent'in açık tonu, bugün tam accent.
+- Seçili satır zemini: accent'in ~%10'u.
+- Haftalık grafik: bugün accent, geçmiş günler ikincil yazı renginde
+  (muted-fg). **Benim kararım:** taslaktaki açık turkuaz çubuklar zemine
+  karşı 3:1'in altında kalıyordu; gri her iki temada 4,8:1 ve üstü.
 - Tema: Açık / Koyu / Sistem. **Benim kararım:** varsayılan Sistem.
 - Yazı tipi **Inter** (uygulamayla birlikte gelir). Sayaç rakamları ince
   (300), `tabular-nums`, böylece rakamlar değişirken genişlik oynamaz.
@@ -312,8 +314,8 @@ Boşta" gösterir.
   düzenleyiciyi açar (§6.5). "Kaydet" yeni odağı oluşturur ve hemen seçer.
 
 **"Bu hafta" kartı:** Bu haftanın günlük Çalışma süreleri, çubuk grafik.
-- Pazartesi'den Pazar'a 7 çubuk. Bugün tam vurgu renginde, geçmiş günler
-  açık tonda, gelecek günler boş.
+- Pazartesi'den Pazar'a 7 çubuk. Bugün vurgu renginde ve gün adı koyu
+  yazılır (renk tek başına taşımasın diye); geçmiş günler gri, gelecek günler boş.
 - Başlıkta haftanın toplamı. Bugünün çubuğu "Bugün" kartındaki Çalışma
   süresine eşittir; kategoriler gelene kadar ikisi de aktif süredir.
 - Çubuğun üzerine gelince gün ve süre görünür. Ekran okuyucu için grafik
