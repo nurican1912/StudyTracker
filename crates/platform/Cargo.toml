@@ -5,3 +5,11 @@ edition = "2024"
 
 [lib]
 name = "studytracker_platform"
+
+[dependencies]
+studytracker-core = { path = "../core" }
+x-win = "5"
+user-idle = "0.6"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Win32_System_RemoteDesktop", "Win32_Foundation"] }
