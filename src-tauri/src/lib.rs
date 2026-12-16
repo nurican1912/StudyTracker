@@ -2,10 +2,11 @@ mod commands;
 mod tray;
 
 use commands::{lock, publish};
+use std::panic::AssertUnwindSafe;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use studytracker_core::db::Db;
-use studytracker_core::engine::{Engine, EngineConfig};
+use studytracker_core::engine::{Engine, EngineConfig, Snapshot};
 use studytracker_core::time::{Clock, SystemClock};
 use tauri::{Manager, RunEvent, WindowEvent};
 
@@ -18,6 +19,22 @@ fn idle_threshold_ms(setting: Option<String>) -> i64 {
         .unwrap_or(5)
         .clamp(1, 60);
     minutes * 60_000
+}
+
+/// One engine-thread iteration. A panic (platform crates, overflow) is logged and the
+/// thread keeps ticking; `lock` recovers the poisoned mutex on the next call.
+fn tick_once(engine: &SharedEngine, publish: impl FnOnce(&Snapshot)) {
+    let caught = std::panic::catch_unwind(AssertUnwindSafe(|| {
+        let ticked = lock(engine).tick();
+        match ticked {
+            Ok(snap) => publish(&snap),
+            // shortcut: stderr logging until the log plugin in plan 4
+            Err(e) => eprintln!("engine tick failed: {e}"),
+        }
+    }));
+    if caught.is_err() {
+        eprintln!("engine tick panicked; continuing");
+    }
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -48,12 +65,7 @@ pub fn run() {
             let handle = app.handle().clone();
             std::thread::spawn(move || {
                 loop {
-                    let ticked = lock(&engine).tick();
-                    match ticked {
-                        Ok(snap) => publish(&handle, &snap),
-                        // shortcut: stderr logging until the log plugin in plan 4
-                        Err(e) => eprintln!("engine tick failed: {e}"),
-                    }
+                    tick_once(&engine, |snap| publish(&handle, snap));
                     let now = SystemClock.now_ms();
                     std::thread::sleep(Duration::from_millis((1000 - now.rem_euclid(1000)) as u64));
                 }
@@ -110,7 +122,49 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
-    use super::idle_threshold_ms;
+    use super::*;
+    use studytracker_core::platform::{ForegroundApp, Platform};
+    use studytracker_core::time::Millis;
+
+    /// Panics on the first foreground read, like a platform crate bug would.
+    struct PanicsOnce(bool);
+
+    impl Platform for PanicsOnce {
+        fn tracking_supported(&self) -> bool {
+            true
+        }
+        fn foreground(&mut self) -> Option<ForegroundApp> {
+            if !std::mem::replace(&mut self.0, true) {
+                panic!("platform panicked");
+            }
+            None
+        }
+        fn idle_ms(&mut self) -> Option<Millis> {
+            None
+        }
+        fn screen_locked(&mut self) -> Option<bool> {
+            None
+        }
+        fn app_icon(&mut self, _: &str) -> Option<String> {
+            None
+        }
+    }
+
+    #[test]
+    fn engine_thread_survives_a_panicking_tick() {
+        let engine = Engine::new(
+            Db::open_in_memory().unwrap(),
+            Box::new(PanicsOnce(false)),
+            Arc::new(SystemClock),
+            EngineConfig::default(),
+        )
+        .unwrap();
+        let engine: SharedEngine = Arc::new(Mutex::new(engine));
+        let mut published = 0;
+        tick_once(&engine, |_| published += 1);
+        tick_once(&engine, |_| published += 1);
+        assert_eq!(published, 1);
+    }
 
     #[test]
     fn idle_threshold_is_clamped_with_default() {
