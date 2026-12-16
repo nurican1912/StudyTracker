@@ -3,6 +3,7 @@ use rusqlite::{Connection, OptionalExtension};
 use rusqlite_migration::{M, Migrations};
 use std::path::Path;
 
+// Append-only once released: schema changes go in new migrations, never here.
 const SCHEMA_V1: &str = "
 CREATE TABLE apps (app_key TEXT PRIMARY KEY, display_name TEXT NOT NULL, exe_path TEXT, icon TEXT, updated_ms INTEGER NOT NULL);
 CREATE TABLE window_spans (id INTEGER PRIMARY KEY, start_ms INTEGER NOT NULL, end_ms INTEGER NOT NULL,
