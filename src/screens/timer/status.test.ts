@@ -6,7 +6,7 @@ const t = (k: string, v?: Record<string, string>) => translate("tr", k, v);
 const at = new Date(2026, 11, 16, 13, 12).getTime();
 const snap = (running: boolean, elapsedMs: number, sessionStartedMs: number | null): Snapshot => ({
   timer: { kind: "free", running, elapsedMs, sessionStartedMs },
-  foreground: null, away: null, trackingSupported: true, nowMs: at + 60_000,
+  foreground: null, away: null, trackingSupported: true, nowMs: at + 60_000, seq: 1,
 });
 
 test("statusText variants", () => {

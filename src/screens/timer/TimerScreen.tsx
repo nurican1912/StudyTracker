@@ -10,7 +10,7 @@ import TodayCard from "./TodayCard";
 import TopAppsCard from "./TopAppsCard";
 import { NoteField } from "./NoteField";
 
-const IGNORE_TARGET = "input,textarea,select,button,[contenteditable]";
+const TYPING_TARGET = "input,textarea,select,[contenteditable]";
 
 export default function TimerScreen() {
   const { t, locale } = useI18n();
@@ -20,8 +20,11 @@ export default function TimerScreen() {
     const onKey = (e: KeyboardEvent) => {
       if (document.body.hasAttribute("data-modal-open")) return;
       if (e.repeat || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
-      if (e.target instanceof Element && e.target.closest(IGNORE_TARGET)) return;
+      const target = e.target instanceof Element ? e.target : null;
+      if (target?.closest(TYPING_TARGET)) return;
       if (e.key === " ") {
+        // A focused button already activates on Space; toggling here too would double it.
+        if (target?.closest("button")) return;
         e.preventDefault();
         engine.toggle().catch(() => {});
       } else if (e.key === "r" || e.key === "R") {
@@ -68,7 +71,8 @@ export default function TimerScreen() {
         <IconButton
           primary
           label={t(running ? "action.pause" : "action.start")}
-          shortcut={t("key.space")}
+          shortcut="Space"
+          shortcutLabel={t("key.space")}
           onClick={() => engine.toggle().catch(() => {})}
         >
           {running

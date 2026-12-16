@@ -10,6 +10,7 @@ export type Snapshot = {
   away: "idle" | "locked" | null;
   trackingSupported: boolean;
   nowMs: number;
+  seq: number;
 };
 export type DaySummary = { activeMs: number; idleMs: number };
 export type AppUsage = { appKey: string; displayName: string; icon: string | null; ms: number };
@@ -33,8 +34,9 @@ export function useSnapshot(): Snapshot | null {
   useEffect(() => {
     let alive = true;
     // An engine-thread emit can arrive after a newer command result; keep only the newest.
+    // seq, not nowMs: the wall clock can move backwards.
     const apply = (next: Snapshot) =>
-      setSnap((cur) => (cur && cur.nowMs > next.nowMs ? cur : next));
+      setSnap((cur) => (cur && cur.seq > next.seq ? cur : next));
 
     const unlisten = listen<Snapshot>("engine:snapshot", (e) => alive && apply(e.payload));
     invoke<Snapshot>("get_snapshot").then((s) => alive && apply(s)).catch(() => {});

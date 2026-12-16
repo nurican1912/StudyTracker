@@ -201,6 +201,7 @@ mod tests {
             away: None,
             tracking_supported: true,
             now_ms: 0,
+            seq: 1,
         };
         assert_eq!(tooltip(&snap), "StudyTracker · 1:24:37");
     }

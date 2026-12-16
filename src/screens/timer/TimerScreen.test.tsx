@@ -8,7 +8,7 @@ import type { Snapshot } from "../../lib/engine";
 
 const snap: Snapshot = {
   timer: { kind: "free", running: false, elapsedMs: 0, sessionStartedMs: null },
-  foreground: null, away: null, trackingSupported: true, nowMs: new Date(2026, 11, 16, 10).getTime(),
+  foreground: null, away: null, trackingSupported: true, nowMs: new Date(2026, 11, 16, 10).getTime(), seq: 1,
 };
 let cmds: string[];
 beforeEach(() => {
@@ -38,4 +38,22 @@ test("Space toggles, R resets, ignored while typing", async () => {
   await user.click(screen.getByLabelText("Günün notu"));
   await user.keyboard(" r");
   expect(timerCmds()).toEqual(["timer_toggle", "timer_reset"]);
+});
+
+test("R works after a button click; Space on a focused button toggles once", async () => {
+  const user = userEvent.setup();
+  render(<I18nProvider locale="tr"><TimerScreen /></I18nProvider>);
+  await screen.findByText("Başlatmak için Boşluk");
+  const start = screen.getByRole("button", { name: "Başlat" });
+  expect(start).toHaveAttribute("aria-keyshortcuts", "Space");
+  await user.click(start);
+  expect(timerCmds()).toEqual(["timer_toggle"]);
+  await user.keyboard("r");
+  expect(timerCmds()).toEqual(["timer_toggle", "timer_reset"]);
+  await user.keyboard(" ");
+  expect(timerCmds()).toEqual(["timer_toggle", "timer_reset", "timer_toggle"]);
+  // The focused button handles Space itself: Space on Reset resets.
+  screen.getByRole("button", { name: "Sıfırla" }).focus();
+  await user.keyboard(" ");
+  expect(timerCmds().at(-1)).toBe("timer_reset");
 });

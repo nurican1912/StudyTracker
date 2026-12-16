@@ -1,8 +1,11 @@
 import type { ReactNode } from "react";
 
-export function IconButton({ label, shortcut, primary, onClick, children }: {
+export function IconButton({ label, shortcut, shortcutLabel = shortcut, primary, onClick, children }: {
   label: string;
+  /** aria-keyshortcuts value, never localized ("Space", "R"). */
   shortcut?: string;
+  /** Visible tooltip text for the key; defaults to `shortcut`. */
+  shortcutLabel?: string;
   primary?: boolean;
   onClick(): void;
   children: ReactNode;
@@ -23,7 +26,7 @@ export function IconButton({ label, shortcut, primary, onClick, children }: {
         className="pointer-events-none absolute bottom-[calc(100%+8px)] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-[5px] bg-fg px-2 py-1 text-[11px] font-medium text-bg opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
       >
         {label}
-        {shortcut && <kbd className="ml-1.5 font-[inherit] opacity-65">{shortcut}</kbd>}
+        {shortcutLabel && <kbd className="ml-1.5 font-[inherit] opacity-65">{shortcutLabel}</kbd>}
       </span>
     </button>
   );

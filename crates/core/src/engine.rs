@@ -51,6 +51,8 @@ pub struct Snapshot {
     pub away: Option<AwayReason>,
     pub tracking_supported: bool,
     pub now_ms: Millis,
+    /// Creation order; the UI keeps the highest, since `now_ms` can move backwards.
+    pub seq: u64,
 }
 
 pub struct Engine {
@@ -62,6 +64,7 @@ pub struct Engine {
     attempted_icons: HashSet<String>,
     foreground: Option<AppRef>,
     away: Option<AwayReason>,
+    seq: u64,
 }
 
 impl Engine {
@@ -81,6 +84,7 @@ impl Engine {
             attempted_icons: HashSet::new(),
             foreground: None,
             away: None,
+            seq: 0,
         })
     }
 
@@ -137,7 +141,8 @@ impl Engine {
         Ok(self.snapshot())
     }
 
-    pub fn snapshot(&self) -> Snapshot {
+    pub fn snapshot(&mut self) -> Snapshot {
+        self.seq += 1;
         Snapshot {
             timer: TimerView {
                 kind: TimerKind::Free,
@@ -149,6 +154,7 @@ impl Engine {
             away: self.away,
             tracking_supported: self.platform.tracking_supported(),
             now_ms: self.clock.now_ms(),
+            seq: self.seq,
         }
     }
 
@@ -258,6 +264,16 @@ mod tests {
         assert!(!snap.tracking_supported);
         assert!(snap.foreground.is_none());
         assert_eq!(snap.timer.elapsed_ms, 3000);
+    }
+
+    #[test]
+    fn every_snapshot_gets_a_higher_seq() {
+        let (mut e, c, _s) = engine();
+        let a = e.snapshot().seq;
+        let b = e.start().unwrap().seq;
+        c.advance(1000);
+        let d = e.tick().unwrap().seq;
+        assert!(a < b && b < d);
     }
 
     #[test]
