@@ -35,11 +35,9 @@ pub(crate) fn to_foreground(
 impl Platform for NativePlatform {
     fn tracking_supported(&self) -> bool {
         // shortcut: Wayland unsupported until plan 4 (x-win GNOME extension)
-        #[cfg(target_os = "linux")]
-        if std::env::var("XDG_SESSION_TYPE").is_ok_and(|v| v == "wayland") {
-            return false;
-        }
-        true
+        // cfg! (not #[cfg]) so Windows clippy checks this expression too.
+        !(cfg!(target_os = "linux")
+            && std::env::var("XDG_SESSION_TYPE").is_ok_and(|v| v == "wayland"))
     }
 
     fn foreground(&mut self) -> Option<ForegroundApp> {
