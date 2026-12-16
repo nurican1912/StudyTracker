@@ -2717,6 +2717,7 @@ dependencies = [
  "anyhow",
  "rusqlite",
  "rusqlite_migration",
+ "serde",
  "tempfile",
 ]
 
