@@ -4,14 +4,15 @@ import { useI18n } from "../../lib/i18n";
 
 const DEBOUNCE_MS = 600;
 
-export default function NoteField({ day }: { day: string }) {
+export function NoteField({ day }: { day: string }) {
   const { t } = useI18n();
   const [text, setText] = useState("");
+  // Read-only until the stored note is in, so typing can never replace it. A failed load stays read-only.
+  const [loaded, setLoaded] = useState(false);
   const area = useRef<HTMLTextAreaElement>(null);
   const textRef = useRef("");
   const dayRef = useRef(day);
   const dirty = useRef(false); // typed since the last save
-  const touched = useRef(false); // typed since the current load began
   const timer = useRef<number>(undefined);
 
   const flush = (d: string) => {
@@ -23,12 +24,12 @@ export default function NoteField({ day }: { day: string }) {
 
   useEffect(() => {
     dayRef.current = day;
-    touched.current = false;
+    setLoaded(false);
     textRef.current = "";
     setText("");
     let alive = true;
     engine.getNote(day).then((v) => {
-      if (alive && !touched.current) { textRef.current = v; setText(v); }
+      if (alive) { textRef.current = v; setText(v); setLoaded(true); }
     }).catch(() => {});
     // Runs on day change and unmount: pending text goes to the day it was typed for.
     return () => { alive = false; flush(day); };
@@ -45,13 +46,13 @@ export default function NoteField({ day }: { day: string }) {
     <textarea
       ref={area}
       rows={1}
+      readOnly={!loaded}
       value={text}
       aria-label={t("note.label")}
       placeholder={t("note.placeholder")}
       onChange={(e) => {
         textRef.current = e.target.value;
         dirty.current = true;
-        touched.current = true;
         setText(e.target.value);
         window.clearTimeout(timer.current);
         timer.current = window.setTimeout(() => flush(dayRef.current), DEBOUNCE_MS);

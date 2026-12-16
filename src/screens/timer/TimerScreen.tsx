@@ -8,7 +8,7 @@ import { IconButton } from "../../components/IconButton";
 import { statusText } from "./status";
 import TodayCard from "./TodayCard";
 import TopAppsCard from "./TopAppsCard";
-import NoteField from "./NoteField";
+import { NoteField } from "./NoteField";
 
 const IGNORE_TARGET = "input,textarea,select,button,[contenteditable]";
 
@@ -18,6 +18,7 @@ export default function TimerScreen() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (document.body.hasAttribute("data-modal-open")) return;
       if (e.repeat || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
       if (e.target instanceof Element && e.target.closest(IGNORE_TARGET)) return;
       if (e.key === " ") {

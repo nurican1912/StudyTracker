@@ -3,7 +3,7 @@ import { render, screen, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { mockIPC, clearMocks } from "@tauri-apps/api/mocks";
 import { I18nProvider } from "../../lib/i18n";
-import NoteField from "./NoteField";
+import { NoteField } from "./NoteField";
 
 let calls: { cmd: string; args: unknown }[];
 beforeEach(() => {
@@ -45,4 +45,36 @@ test("pending text is flushed on unmount", async () => {
   await user.type(await screen.findByLabelText("Günün notu"), "bye");
   unmount();
   expect(sets()).toEqual([{ day: "2026-12-16", text: "bye" }]);
+});
+
+test("typing is blocked until the stored note has loaded", async () => {
+  let release!: (v: string) => void;
+  mockIPC((cmd, args) => {
+    calls.push({ cmd, args });
+    return cmd === "get_note" ? new Promise<string>((r) => { release = r; }) : null;
+  });
+  const user = userEvent.setup();
+  render(ui("2026-12-16"));
+  const box = await screen.findByLabelText("Günün notu");
+  expect(box).toHaveAttribute("readonly");
+  await user.type(box, "oops");
+  expect(box).toHaveValue("");
+  await act(async () => { release("stored"); });
+  expect(box).toHaveValue("stored");
+  expect(box).not.toHaveAttribute("readonly");
+  expect(sets()).toEqual([]);
+});
+
+test("a failed load stays read-only and never saves", async () => {
+  mockIPC((cmd, args) => {
+    calls.push({ cmd, args });
+    if (cmd === "get_note") return Promise.reject("boom");
+    return null;
+  });
+  const user = userEvent.setup();
+  const { unmount } = render(ui("2026-12-16"));
+  const box = await screen.findByLabelText("Günün notu");
+  await user.type(box, "x");
+  unmount();
+  expect(sets()).toEqual([]);
 });

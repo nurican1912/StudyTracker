@@ -14,12 +14,27 @@ export default function CloseNoticeDialog() {
     return () => { alive = false; unlisten.then((f) => f()); };
   }, []);
 
-  useEffect(() => { if (open) ok.current?.focus(); }, [open]);
-
   const dismiss = () => {
     setOpen(false);
     engine.hideToTray().catch(() => {});
   };
+
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.activeElement as HTMLElement | null;
+    document.body.setAttribute("data-modal-open", "");
+    ok.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") dismiss();
+      else if (e.key === "Tab") { e.preventDefault(); ok.current?.focus(); } // single control: Tab stays on it
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.removeAttribute("data-modal-open");
+      prev?.focus();
+    };
+  }, [open]);
 
   if (!open) return null;
   return (
@@ -27,8 +42,8 @@ export default function CloseNoticeDialog() {
       <div
         role="dialog"
         aria-modal="true"
+        aria-labelledby="close-notice-body"
         aria-describedby="close-notice-body"
-        onKeyDown={(e) => { if (e.key === "Escape") dismiss(); }}
         className="w-[min(360px,calc(100vw-48px))] rounded-lg border border-border bg-card p-4 shadow-lg"
       >
         <p id="close-notice-body" className="text-[13px] leading-relaxed text-fg">{t("closeNotice.body")}</p>
