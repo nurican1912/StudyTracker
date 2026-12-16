@@ -1,0 +1,38 @@
+import { translate, type Locale } from "./i18n";
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+export function formatClock(ms: number): string {
+  const total = Math.floor(ms / 1000);
+  return `${Math.floor(total / 3600)}:${pad(Math.floor(total / 60) % 60)}:${pad(total % 60)}`;
+}
+
+export function formatDuration(ms: number, locale: Locale): string {
+  const minutes = Math.floor(ms / 60_000);
+  if (minutes < 1) return translate(locale, "duration.lessThanMinute");
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  const parts: string[] = [];
+  if (h > 0) parts.push(`${h}${translate(locale, "duration.h")}`);
+  if (m > 0) parts.push(`${m}${translate(locale, "duration.m")}`);
+  return parts.join(" ");
+}
+
+export function formatTimeOfDay(ms: number, locale: Locale): string {
+  return new Date(ms).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12: false });
+}
+
+export function lapProgress(ms: number): number {
+  return (ms % 3_600_000) / 3_600_000;
+}
+
+export function dayRange(d: Date): { fromMs: number; toMs: number } {
+  return {
+    fromMs: new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(),
+    toMs: new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime(),
+  };
+}
+
+export function dayKey(d: Date): string {
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
