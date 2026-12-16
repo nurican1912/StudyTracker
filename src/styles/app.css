@@ -1,0 +1,55 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+:root {
+  --st-bg: #fafafa;
+  --st-side: #f4f4f5;
+  --st-card: #ffffff;
+  --st-fg: #18181b;
+  --st-muted-fg: #71717a;
+  --st-border: #e4e4e7;
+  --st-soft: #ededf0;
+  --st-track: #ededf0;
+  --st-accent: #0f766e;
+  --st-on-accent: #ffffff;
+  --st-g1: #3cc4b4;
+  --st-g2: #0f766e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --st-bg: #1e1e1e;
+    --st-side: #181818;
+    --st-card: #252526;
+    --st-fg: #e6e6e6;
+    --st-muted-fg: #9d9d9d;
+    --st-border: #333335;
+    --st-soft: #2d2d30;
+    --st-track: #2a2a2d;
+    --st-accent: #2dd4bf;
+    --st-on-accent: #042f2e;
+    --st-g1: #0e7c72;
+    --st-g2: #5eead4;
+  }
+}
+
+@theme {
+  --color-bg: var(--st-bg);
+  --color-side: var(--st-side);
+  --color-card: var(--st-card);
+  --color-fg: var(--st-fg);
+  --color-muted-fg: var(--st-muted-fg);
+  --color-border: var(--st-border);
+  --color-soft: var(--st-soft);
+  --color-track: var(--st-track);
+  --color-accent: var(--st-accent);
+  --color-on-accent: var(--st-on-accent);
+  --color-g1: var(--st-g1);
+  --color-g2: var(--st-g2);
+}
+
+body {
+  font-family: "Inter Variable", system-ui;
+  background: var(--st-bg);
+  color: var(--st-fg);
+}

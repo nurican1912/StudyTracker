@@ -1,0 +1,10 @@
+[package]
+name = "studytracker-core"
+version = "2.0.0"
+edition = "2024"
+
+[lib]
+name = "studytracker_core"
+
+[features]
+testing = []
