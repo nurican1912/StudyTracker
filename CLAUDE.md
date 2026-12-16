@@ -68,7 +68,7 @@ v2.1 ve v2.2 şimdi **inşa edilmez**; sadece yol açık bırakılır (spec §11
 - Gamification yok: streak, rozet, puan, kutlama animasyonu.
 - Bulut yok: hesap, senkron, çoklu cihaz, giriş.
 - Bildirim spam'i yok; en fazla sessiz, minimal geri bildirim.
-- Telemetri ve ağ isteği yok.
+- Telemetri yok. Tek ağ isteği: güncelleme denetimi (GitHub Releases); ayarlardan kapatılabilir, onaysız kurulmaz (spec §3).
 
 **Sürüme bağlı:**
 - Kilit v2.1'de, Chrome eklentisi v2.2'de gelir. O zamana kadar inşa edilmez.
