@@ -50,8 +50,9 @@
 .st-ring-cap-end {
   background: var(--st-g2);
 }
-.st-ring[data-empty="true"] .st-ring-cap,
-.st-ring[data-empty="true"] .st-ring-end {
+/* keep the caps while the arc unwinds to 0 so its ends stay rounded */
+.st-ring[data-empty="true"]:not([data-wrapping="true"]) .st-ring-cap,
+.st-ring[data-empty="true"]:not([data-wrapping="true"]) .st-ring-end {
   display: none;
 }
 

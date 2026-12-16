@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from "react";
 import { render, screen, act } from "@testing-library/react";
 import { Ring } from "./Ring";
 
@@ -59,5 +60,41 @@ test("no wrap animation under reduced motion", () => {
   reduceMotion(true);
   const { rerender } = render(<Ring progress={0.99} label="l">x</Ring>);
   rerender(<Ring progress={0.01} label="l">x</Ring>);
+  expect(screen.getByRole("img")).not.toHaveAttribute("data-wrapping");
+});
+
+test("data-wrapping is present in the same commit that changes --deg", () => {
+  const seen: (string | null)[] = [];
+  function Probe() {
+    const ref = useRef<HTMLSpanElement>(null);
+    // layout effects run in the commit, before passive effects
+    useLayoutEffect(() => {
+      const root = ref.current!.closest("[role=img]") as HTMLElement;
+      seen.push(`${root.style.getPropertyValue("--deg")}|${root.getAttribute("data-wrapping")}`);
+    });
+    return <span ref={ref} />;
+  }
+  const { rerender } = render(<Ring progress={0.99} label="l"><Probe /></Ring>);
+  seen.length = 0;
+  rerender(<Ring progress={0.01} label="l"><Probe /></Ring>);
+  expect(seen).toContain("3.6deg|true");
+  expect(seen).not.toContain("3.6deg|null");
+});
+
+test("keeps caps while unwinding to zero, hides them after", () => {
+  vi.useFakeTimers();
+  const { rerender } = render(<Ring progress={0.9} label="l">x</Ring>);
+  rerender(<Ring progress={0} label="l">x</Ring>);
+  const el = screen.getByRole("img");
+  expect(el).toHaveAttribute("data-empty", "true");
+  expect(el).toHaveAttribute("data-wrapping", "true");
+  act(() => { vi.advanceTimersByTime(600); });
+  expect(el).not.toHaveAttribute("data-wrapping");
+});
+
+test("an increase ends the wrap immediately", () => {
+  const { rerender } = render(<Ring progress={0.99} label="l">x</Ring>);
+  rerender(<Ring progress={0.01} label="l">x</Ring>);
+  rerender(<Ring progress={0.02} label="l">x</Ring>);
   expect(screen.getByRole("img")).not.toHaveAttribute("data-wrapping");
 });

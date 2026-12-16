@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import "./ring.css";
 
 const WRAP_MS = 600;
@@ -10,22 +10,22 @@ export function Ring({ progress, label, goalTick, children }: {
   children: ReactNode;
 }) {
   const p = Math.min(1, Math.max(0, progress));
-  const prev = useRef(p);
-  const timer = useRef<number | undefined>(undefined);
-  const [wrapping, setWrapping] = useState(false);
+  // Derived during render so data-wrapping lands in the same commit as the new --deg
+  // (a CSS transition uses the after-change style). prev is part of the state for that reason.
+  const [s, setS] = useState({ prev: p, wrapping: false });
+  if (p !== s.prev) {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // an increase ends the wrap at once, so normal progress is never eased
+    setS({ prev: p, wrapping: p < s.prev && !reduced });
+  }
 
   useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (p < prev.current && !reduced) {
-      window.clearTimeout(timer.current);
-      setWrapping(true);
-      // animation window only, not time counting
-      timer.current = window.setTimeout(() => setWrapping(false), WRAP_MS);
-    }
-    prev.current = p;
-  }, [p]);
-
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+    if (!s.wrapping) return;
+    // animation window only, not time counting
+    const t = window.setTimeout(() => setS((x) => ({ ...x, wrapping: false })), WRAP_MS);
+    return () => window.clearTimeout(t);
+  }, [s]);
+  const wrapping = s.wrapping;
 
   return (
     <div
