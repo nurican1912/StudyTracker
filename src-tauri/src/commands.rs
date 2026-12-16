@@ -12,10 +12,12 @@ pub fn lock(engine: &SharedEngine) -> std::sync::MutexGuard<'_, Engine> {
     engine.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-/// Emits the snapshot to the UI and syncs the tray.
+/// Emits the snapshot to the UI and syncs the tray. Tray and menu calls block on the
+/// main thread, so the refresh always runs there (inline when already on it).
 pub fn publish(app: &AppHandle, snap: &Snapshot) {
     let _ = app.emit("engine:snapshot", snap);
-    app.state::<TrayUi>().refresh(app, snap);
+    let (a, s) = (app.clone(), snap.clone());
+    let _ = app.run_on_main_thread(move || a.state::<TrayUi>().refresh(&a, &s));
 }
 
 fn run_timer<E: ToString>(
@@ -103,7 +105,8 @@ pub fn hide_to_tray(app: AppHandle, engine: State<SharedEngine>) -> Result<(), S
 #[tauri::command]
 pub fn set_locale(app: AppHandle, engine: State<SharedEngine>, lang: String) {
     let snap = lock(&engine).snapshot();
-    app.state::<TrayUi>().set_lang(&app, &lang, &snap);
+    let a = app.clone();
+    let _ = app.run_on_main_thread(move || a.state::<TrayUi>().set_lang(&a, &lang, &snap));
 }
 
 #[tauri::command]
