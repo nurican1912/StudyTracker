@@ -2,5 +2,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-  studytracker_lib::run();
+    studytracker_lib::run();
 }
