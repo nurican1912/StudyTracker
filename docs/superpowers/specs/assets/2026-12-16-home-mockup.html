@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;background:var(--background,#fff);color:var(--foreground,#171717);font-family:var(--font-sans,system-ui,sans-serif)}
+  .label{margin:30px 0 10px;font-size:15px;font-weight:600}
+  .label.first{margin-top:4px}
+  .label small{display:block;font-weight:400;color:var(--muted-foreground,#666);font-size:13px;margin-top:3px;line-height:1.55;max-width:720px}
+
+  .mock,.pop{font-family:'Inter',system-ui,sans-serif;background:var(--m-bg);color:var(--m-fg)}
+  .mock{width:720px;max-width:100%;display:flex;border-radius:10px;overflow:hidden;border:1px solid var(--m-border);box-shadow:0 6px 24px rgba(0,0,0,.14)}
+  .mock *,.pop *{box-sizing:border-box}
+  .mock button,.pop button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+  svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  svg.f{fill:currentColor;stroke:none}
+
+  /* sidebar */
+  .side{width:176px;flex:none;background:var(--m-side);border-right:1px solid var(--m-border);padding:12px 8px;display:flex;flex-direction:column;gap:2px}
+  .brand{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;padding:4px 4px 14px 8px}
+  .brand i{width:16px;height:16px;border-radius:4px;background:var(--m-accent);flex:none}
+  .brand .col{margin-left:auto;color:var(--m-mutedfg);display:flex;padding:2px;border-radius:4px}
+  .side a{position:relative;display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:6px;font-size:12.5px;color:var(--m-mutedfg);font-weight:500;white-space:nowrap}
+  .side a.on{background:var(--m-soft);color:var(--m-fg)}
+  .side .live{margin-left:auto;font-style:normal;font-size:11px;color:var(--m-accent);font-variant-numeric:tabular-nums}
+  .side .ld{display:none;position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--m-accent)}
+  .side .sp{flex:1}
+  .collapsed .side{width:52px;align-items:center}
+  .collapsed .brand{padding:4px 0 14px;flex-direction:column;gap:12px}
+  .collapsed .brand span,.collapsed .side a span,.collapsed .side .live{display:none}
+  .collapsed .brand .col{margin:0}
+  .collapsed .brand .col svg{transform:scaleX(-1)}
+  .collapsed .side a{padding:8px}
+  .collapsed .side .ld{display:block}
+
+  /* main */
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .titlebar{display:flex;justify-content:flex-end;align-items:center;gap:14px;color:var(--m-mutedfg);padding:9px 12px}
+  .titlebar svg.i{width:14px;height:14px}
+  .titlebar .sep{width:1px;height:12px;background:var(--m-border)}
+  .body{padding:0 24px 22px}
+
+  .chip{display:flex;align-items:center;gap:7px;margin:0 auto;padding:6px 9px 6px 11px;border:1px solid var(--m-border);border-radius:8px;background:var(--m-card);font-size:12.5px;font-weight:500}
+  .chip svg.i{width:14px;height:14px}
+  .chip .cv{display:flex;color:var(--m-mutedfg)}
+  .chip.open{outline:2px solid var(--m-accent);outline-offset:1px}
+
+  /* ring: conic gradient masked to a 16px band; two caps give the rounded ends */
+  .ring{position:relative;width:240px;height:240px;margin:26px auto 14px}
+  .ring .track,.ring .arc{position:absolute;inset:0;border-radius:50%;
+    -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 16px),#000 calc(100% - 15.5px));
+            mask:radial-gradient(farthest-side,transparent calc(100% - 16px),#000 calc(100% - 15.5px))}
+  .ring .track{background:var(--m-track)}
+  .ring .arc{background:conic-gradient(var(--g1),var(--g2) var(--deg),transparent var(--deg))}
+  .ring .cap{position:absolute;width:16px;height:16px;border-radius:50%;transform:translate(-50%,-50%)}
+  .ring .tick{position:absolute;left:50%;top:-14px;width:2px;height:9px;margin-left:-1px;border-radius:1px;background:var(--m-fg)}
+  .ring .center{position:absolute;inset:0;display:grid;place-items:center}
+  .timer{font-size:46px;font-weight:300;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .rtip{position:absolute;top:-4px;left:100%;margin-left:-26px;background:var(--m-fg);color:var(--m-bg);font-size:11px;font-weight:500;padding:5px 9px;border-radius:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+  .status{display:flex;justify-content:center;align-items:center;gap:8px;font-size:12px;color:var(--m-mutedfg)}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--m-accent);box-shadow:0 0 0 3px var(--m-ring);flex:none}
+
+  .btns{display:flex;justify-content:center;align-items:center;gap:14px;margin:18px 0 22px}
+  .sq{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--m-soft);color:var(--m-fg)}
+  .sq.p{width:56px;height:56px;border-radius:14px;background:var(--m-accent);color:var(--m-onaccent)}
+  .sq.p svg.i{width:22px;height:22px}
+  .sq.kf{outline:2px solid var(--m-accent);outline-offset:2px}
+  .tip{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--m-fg);color:var(--m-bg);font-size:11px;font-weight:500;padding:4px 8px;border-radius:5px;white-space:nowrap}
+  .tip kbd{font-family:inherit;opacity:.65;margin-left:6px}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .card{background:var(--m-card);border:1px solid var(--m-border);border-radius:8px;padding:12px 14px}
+  .ct{font-size:11.5px;color:var(--m-mutedfg);font-weight:500;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+  .kv{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:3px 0}
+  .kv b{font-weight:500;flex:1}
+  .kv em{font-style:normal;color:var(--m-mutedfg);font-variant-numeric:tabular-nums}
+  .sw{width:8px;height:8px;border-radius:2px}
+  .ico{width:16px;height:16px;border-radius:4px;display:grid;place-items:center;color:#fff;font-size:8px;font-weight:700;flex:none}
+  .more{display:flex;align-items:center;gap:3px;color:var(--m-fg)}
+  .note{display:flex;align-items:center;gap:8px;margin-top:10px;padding:9px 12px;border:1px solid var(--m-border);border-radius:6px;color:var(--m-mutedfg);font-size:12.5px;background:var(--m-card)}
+
+  /* focus library page */
+  .ph{margin:4px 0 18px}
+  .ph h1{font-size:18px;font-weight:600;margin:0 0 4px;letter-spacing:-.01em}
+  .ph p{margin:0;font-size:12.5px;color:var(--m-mutedfg);line-height:1.5}
+  .btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:7px;font-size:12.5px;font-weight:500;border:1px solid var(--m-border) !important;background:var(--m-card) !important;white-space:nowrap}
+  .btn.p{background:var(--m-accent) !important;border-color:var(--m-accent) !important;color:var(--m-onaccent) !important}
+  .btn svg.i{width:14px;height:14px}
+  .btn.ic{width:32px;padding:0;justify-content:center}
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .fc{background:var(--m-card);border:1px solid var(--m-border);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:178px}
+  .fc.run{border-color:var(--m-accent)}
+  .fh{display:flex;align-items:center;gap:8px}
+  .fh b{font-size:14px;font-weight:600}
+  .badge{font-size:11px;color:var(--m-accent);display:flex;align-items:center;gap:7px;margin-left:auto;font-weight:500}
+  .rule{font-size:11.5px;color:var(--m-mutedfg);margin-top:-6px}
+  .apps{display:flex;gap:6px}
+  .apps .ico{width:22px;height:22px;border-radius:5px;font-size:9px}
+  .prog{font-size:12px;font-variant-numeric:tabular-nums;display:flex;justify-content:space-between;color:var(--m-mutedfg);margin-bottom:6px}
+  .prog b{color:var(--m-fg);font-weight:500}
+  .bar{height:4px;border-radius:2px;background:var(--m-track);overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--m-accent);border-radius:2px}
+  .fa{display:flex;gap:8px;margin-top:auto}
+  .fc.new{border-style:dashed;align-items:center;justify-content:center;text-align:center;color:var(--m-mutedfg);font-size:12px;gap:6px;line-height:1.5}
+  .fc.new b{color:var(--m-fg);font-size:13px;font-weight:500}
+
+  /* selector popover */
+  .pair{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+  .pop{width:360px;max-width:100%;border:1px solid var(--m-border);border-radius:10px;padding:18px 18px 22px}
+  .menu{margin:8px auto 0;width:304px;background:var(--m-card);border:1px solid var(--m-border);border-radius:8px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+  .mi{display:flex;align-items:center;gap:10px;padding:8px 9px;border-radius:6px;font-size:12.5px}
+  .mi > div{flex:1;min-width:0}
+  .mi b{font-weight:500;display:block}
+  .mi small{display:block;font-size:11px;color:var(--m-mutedfg);margin-top:1px}
+  .mi em{font-style:normal;font-size:11.5px;color:var(--m-mutedfg);font-variant-numeric:tabular-nums}
+  .mi.hl{background:var(--m-soft)}
+  .mi .ck{color:var(--m-accent)}
+  .mi.act{color:var(--m-mutedfg)}
+  .mi.act b{color:var(--m-fg)}
+  .menu hr{border:0;border-top:1px solid var(--m-border);margin:4px 2px}
+  .cap{font-size:12.5px;color:var(--muted-foreground,#666);max-width:300px;line-height:1.6;margin:0;padding-top:6px}
+  .cap b{color:var(--foreground,#171717);font-weight:600}
+
+  .light{--m-bg:#FAFAFA;--m-side:#F4F4F5;--m-card:#FFFFFF;--m-fg:#18181B;--m-mutedfg:#71717A;--m-border:#E4E4E7;--m-soft:#EDEDF0;--m-track:#EDEDF0;--m-accent:#0F766E;--m-onaccent:#FFFFFF;--m-ring:rgba(15,118,110,.15);--g1:#3CC4B4;--g2:#0F766E}
+  .dark{--m-bg:#1E1E1E;--m-side:#181818;--m-card:#252526;--m-fg:#E6E6E6;--m-mutedfg:#9D9D9D;--m-border:#333335;--m-soft:#2D2D30;--m-track:#2A2A2D;--m-accent:#2DD4BF;--m-onaccent:#042F2E;--m-ring:rgba(45,212,191,.18);--g1:#0E7C72;--g2:#5EEAD4}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4M12 2v3"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 21h18M6 17v-5M11 17V7M16 17v-8M21 17V4"/></symbol>
+  <symbol id="i-time" viewBox="0 0 24 24"><path d="M3 6h9M3 12h15M3 18h6M15 6h6M21 18h-8"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+  <symbol id="i-pip" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="15" rx="2"/><rect x="12" y="11" width="6" height="5" rx="1"/></symbol>
+  <symbol id="i-min" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-max" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+</svg>
+
+<div class="label first">1 · Sayaç ekranı, Serbest (açık tema)
+  <small>Uygulama bununla açılır. Ortadaki süre bu oturumun süresi; halka saatte bir tur atar (1:24:37, yani turun %40'ı). Hedef olmadığı için tepede çizgi yok. Düğmeler: ↺ sıfırla (süre kaybolmaz, oturum kaydedilir) ve büyük başlat/duraklat düğmesi. Sağ üstteki ilk ikon mini pencereyi açar.</small></div>
+<div class="mock light" id="m1"></div>
+
+<div class="label">2 · Sayaç ekranı, "Ders" odağı (koyu tema, kenar çubuğu daraltılmış)
+  <small>Ortadaki süre Ders'in bugünkü toplamı: durdurup başlatsan da birikir, gece yarısı sıfırlanır. Halka hedefe doğru dolar; tepedeki | hedef çizgisi. Odakta sıfırla yok, onun yerine ■ var: odağı bitirip Serbest'e döner. Halkada normalde hiç yazı yok; görseldeki kutu sadece fare üzerine gelince çıkıyor.</small></div>
+<div class="mock dark collapsed" id="m2"></div>
+
+<div class="label">3 · Odak seçici açık</div>
+<div class="pair">
+  <div class="pop light" id="m3"></div>
+  <p class="cap"><b>Aynı anda tek sayaç çalışır.</b> Başka bir odak seçince önceki oturum kaydedilir ve seçtiğin başlar. Sağdaki süreler o odağın bugünkü toplamı.<br><br>Klavyeyle de kullanılır: ↑↓ ile gez, Enter ile seç, Esc ile kapat.</p>
+</div>
+
+<div class="label">4 · Odaklar sayfası (sadece kütüphane)
+  <small>Burada odakları oluşturur, düzenler, silersin (⋯ menüsü). "Başlat" seni Sayaç ekranına götürür ve odak orada çalışır; çalışan odağın kartında "Sayaca git" görünür. Başka bir sayfadayken kenar çubuğunda Sayaç'ın yanında canlı süre durur, sayacı hiç kaybetmezsin. Harfli kareler yer tutucu; gerçekte sistemden alınan uygulama ikonları olacak. v2.1'deki kilit de bu kartlara bağlanacak.</small></div>
+<div class="mock light" id="m4"></div>
+
+<script>
+  const I = (id, cls = 'i') => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
+  const ico = (t, c) => `<span class="ico" style="background:${c}">${t}</span>`;
+  const NAV = [['i-timer','Sayaç'],['i-target','Odaklar'],['i-chart','Aktivite'],['i-time','Zaman Çizelgesi'],['i-tag','Kategoriler']];
+
+  const side = (active, live) => `<nav class="side" aria-label="Ana menü">
+    <div class="brand"><i></i><span>StudyTracker</span><button class="col" aria-label="Menüyü daralt">${I('i-left')}</button></div>
+    ${NAV.map(([ic, t], k) => `<a class="${k === active ? 'on' : ''}" aria-label="${t}">${I(ic)}<span>${t}</span>${k === 0 && live ? `<em class="live">${live}</em><b class="ld"></b>` : ''}</a>`).join('')}
+    <span class="sp"></span>
+    <a aria-label="Ayarlar">${I('i-gear')}<span>Ayarlar</span></a>
+  </nav>`;
+
+  const titlebar = `<div class="titlebar"><span aria-label="Mini pencere" style="display:flex">${I('i-pip')}</span><span class="sep"></span>${I('i-min')}${I('i-max')}${I('i-x')}</div>`;
+
+  // Caps sit on the ring's centre line (r=112 in a 240 box): end = (120+112·sinθ, 120−112·cosθ).
+  const ring = ({deg, ex, ey, time, goal, label, tip}) => `
+    <div class="ring" role="img" aria-label="${label}" style="--deg:${deg}deg">
+      <div class="track"></div><div class="arc"></div>
+      <span class="cap" style="left:120px;top:8px;background:var(--g1)"></span>
+      <span class="cap" style="left:${ex}px;top:${ey}px;background:var(--g2)"></span>
+      ${goal ? '<span class="tick"></span>' : ''}
+      <div class="center"><div class="timer">${time}</div></div>
+      ${tip ? `<span class="rtip">${tip}</span>` : ''}
+    </div>`;
+
+  const cards = `
+    <div class="grid">
+      <div class="card">
+        <div class="ct"><span>Bugün</span></div>
+        <div class="kv"><span class="sw" style="background:var(--m-accent)"></span><b>Çalışma</b><em>3sa 40dk</em></div>
+        <div class="kv"><span class="sw" style="background:#A1A1AA"></span><b>Çalışma dışı</b><em>1sa 41dk</em></div>
+        <div class="kv"><span class="sw" style="background:var(--m-track);outline:1px solid var(--m-border)"></span><b>Boşta</b><em>25dk</em></div>
+      </div>
+      <div class="card">
+        <div class="ct"><span>En çok kullanılan</span><span class="more">Tüm aktivite ${I('i-arrow').replace('class="i"', 'class="i" style="width:12px;height:12px"')}</span></div>
+        <div class="kv">${ico('VS', '#2F80ED')}<b>VS Code</b><em>2sa 10dk</em></div>
+        <div class="kv">${ico('Ch', '#EA4335')}<b>Chrome</b><em>48dk</em></div>
+        <div class="kv">${ico('Cl', '#D97757')}<b>Claude</b><em>14dk</em></div>
+      </div>
+    </div>
+    <div class="note">${I('i-pen')}Bugün ne yaptın? Kısa bir not ekle…</div>`;
+
+  const home = o => side(0) + `<div class="main">${titlebar}<div class="body">
+      <button class="chip" aria-haspopup="listbox" aria-expanded="false">${I(o.icon)}<span>${o.name}</span><span class="cv">${I('i-down')}</span></button>
+      ${ring(o.ring)}
+      <div class="status"><span class="dot"></span>${o.status}</div>
+      <div class="btns">${o.btns}</div>
+      ${cards}
+    </div></div>`;
+
+  document.getElementById('m1').innerHTML = home({
+    icon: 'i-timer', name: 'Serbest',
+    ring: {deg: 144, ex: 185.83, ey: 210.61, time: '1:24:37', label: 'Oturum süresi 1 saat 24 dakika 37 saniye'},
+    status: "Sayıyor · 13:12'den beri",
+    btns: `<button class="sq kf" aria-label="Sıfırla (R)">${I('i-reset')}<span class="tip">Sıfırla<kbd>R</kbd></span></button>
+           <button class="sq p" aria-label="Duraklat (Boşluk)">${I('i-pause', 'i f')}</button>`
+  });
+
+  document.getElementById('m2').innerHTML = home({
+    icon: 'i-target', name: 'Ders',
+    ring: {deg: 288, ex: 13.48, ey: 85.39, time: '3:12:05', goal: true,
+           label: 'Ders bugün 3 saat 12 dakika, hedef 4 saat, yüzde 80', tip: 'Hedef 4sa · %80 · 48dk kaldı'},
+    status: 'Sayıyor · VS Code',
+    btns: `<button class="sq" aria-label="Odağı bitir">${I('i-stop', 'i f')}</button>
+           <button class="sq p" aria-label="Duraklat (Boşluk)">${I('i-pause', 'i f')}</button>`
+  });
+
+  document.getElementById('m3').innerHTML = `
+    <button class="chip open" aria-haspopup="listbox" aria-expanded="true">${I('i-timer')}<span>Serbest</span><span class="cv">${I('i-down')}</span></button>
+    <div class="menu" role="listbox" aria-label="Sayaç türü">
+      <div class="mi" role="option" aria-selected="true">${I('i-timer')}<div><b>Serbest</b><small>Uygulamaya bakmaz · oturum süresi</small></div><span class="ck">${I('i-check')}</span></div>
+      <div class="mi hl" role="option" aria-selected="false">${I('i-target')}<div><b>Ders</b><small>4 uygulama sayılır · hedef 4sa</small></div><em>3sa 12dk</em></div>
+      <div class="mi" role="option" aria-selected="false">${I('i-target')}<div><b>Proje</b><small>3 uygulama hariç · hedef yok</small></div><em>45dk</em></div>
+      <hr>
+      <div class="mi act">${I('i-plus')}<b>Yeni odak</b></div>
+      <div class="mi act">${I('i-arrow')}<b>Odakları yönet</b></div>
+    </div>`;
+
+  document.getElementById('m4').innerHTML = side(1, '3:12:05') + `<div class="main">${titlebar}<div class="body">
+      <div class="ph"><h1>Odaklar</h1><p>Odak, hangi uygulamaların sayılacağını belirler. Başlattığın odak Sayaç ekranında çalışır.</p></div>
+      <div class="fgrid">
+        <div class="fc run">
+          <div class="fh"><b>Ders</b><span class="badge"><span class="dot"></span>Çalışıyor</span></div>
+          <div class="rule">Sadece bunlar sayılır</div>
+          <div class="apps">${ico('VS', '#2F80ED')}${ico('Ch', '#EA4335')}${ico('No', '#2B2B2B')}${ico('An', '#4C7BD9')}</div>
+          <div><div class="prog"><span><b>3sa 12dk</b> bugün</span><span>hedef 4sa</span></div><div class="bar"><i style="width:80%"></i></div></div>
+          <div class="fa"><button class="btn">Sayaca git ${I('i-arrow')}</button><button class="btn ic" aria-label="Diğer işlemler">${I('i-more')}</button></div>
+        </div>
+        <div class="fc">
+          <div class="fh"><b>Proje</b></div>
+          <div class="rule">Bunlar hariç her şey sayılır</div>
+          <div class="apps">${ico('St', '#1B2838')}${ico('Di', '#5865F2')}${ico('Sp', '#1DB954')}</div>
+          <div class="prog"><span><b>45dk</b> bugün</span><span>hedef yok</span></div>
+          <div class="fa"><button class="btn p">${I('i-play', 'i f')}Başlat</button><button class="btn ic" aria-label="Diğer işlemler">${I('i-more')}</button></div>
+        </div>
+        <div class="fc new">${I('i-plus')}<b>Yeni odak</b><span>İzin ya da yasak listesi seç,<br>istersen günlük hedef koy</span></div>
+      </div>
+    </div></div>`;
+</script>
+</body>
+</html>

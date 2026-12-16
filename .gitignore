@@ -50,3 +50,8 @@ $RECYCLE.BIN/
 KURULUM.md
 files_last.zip
 docs/screenshot_stopwatch.png
+
+# --- Tauri / Rust / Node ---
+node_modules/
+target/
+src-tauri/gen/

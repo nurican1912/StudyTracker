@@ -1,129 +1,127 @@
 # CLAUDE.md — Proje Bağlamı (Claude Code bunu otomatik okur)
 
-Bu dosya, projenin sabit kararlarını ve sınırlarını tutar. Kod yazmaya
-başlamadan önce **her zaman** bu dosyayı ve `SPEC.md`'yi dikkate al.
-Buradaki kararlar tartışmaya kapalıdır; yeniden gündeme getirme.
+Bu dosya projenin sabit kararlarını özetler. Kod yazmadan önce bunu ve
+tasarım spec'ini oku: `docs/superpowers/specs/2026-12-16-studytracker-v2-design.md`.
+Çelişki varsa spec geçerlidir. Spec'te belirsiz ya da riskli bir nokta varsa
+**dur ve sor**, tahminle ilerleme.
 
 ---
 
-## Ne inşa ediyoruz (tek cümle)
+## Ne inşa ediyoruz
 
-Windows için, **kişisel kullanımlık** bir masaüstü çalışma-takip uygulaması:
-bir kronometre (düz ve odak-kilitli), her zaman arka planda çalışan bir
-pasif kullanım takipçisi, günlük log + notlar, hedef, geçmiş/grafik, köşede
-duran mini widget ve system tray.
+Windows, Linux ve macOS için **kişisel kullanımlık, açık kaynak** bir
+masaüstü çalışma-takip uygulaması. Üç sistem:
 
-Bu bir **yardımcı araç**, bir bekçi değil. Kullanıcıyı azarlamaz, zorla
-engellemez, suçluluk üretmez.
+1. **Sayaç:** Serbest (duvar saati) ve Odak (sadece odağın saydığı uygulama önde iken sayar).
+2. **Pasif takip:** Arka planda, hangi uygulama kaç saniye önplandaydı.
+3. **Ayrıntı ekranları:** Aktivite, Zaman Çizelgesi, Kategoriler, dışa aktarma, ayarlar.
 
-## Dağıtım: GitHub'da paylaşılacak (önemli)
+Bu bir **yardımcı araç**, bir bekçi değil. Azarlamaz, suçluluk üretmez.
 
-Bu araç kişisel kullanım için ama **GitHub'da açık paylaşılacak**: Windows'u
-olan herkes indirip kurabilmeli. Bu, "çok kullanıcılı sistem" DEMEK DEĞİL —
-her kişi kendi makinesinde, kendi yerel verisiyle, tamamen bağımsız bir kopya
-çalıştırır. Kopyalar birbiriyle konuşmaz. Yani hesap/sunucu/senkron GEREKMEZ
-(ve eklenmeyecek, aşağıdaki guardrail'lere bak). "Paylaşılabilir" burada
-sadece şu üçünü ekler:
+| Sürüm | İçerik |
+|---|---|
+| v1.0.0 | Python sürümü; etiketlenir, `.exe` ile yayımlanır. |
+| **v2.0** | Tauri ile yeniden yazım: v1 eşdeğerliği + yeni arayüz + ayrıntı ekranları + TR/EN + v1 verisini içe aktarma. |
+| v2.1 | Kilit: hedef dolana kadar seçili masaüstü uygulamaları/kategorileri açılamaz. |
+| v2.2 | Chrome eklentisi: site bazında takip, sonra site kilidi. |
 
-1. **Temiz ilk açılış:** paket geliştiricinin verisini içermez. İndiren kişi
-   kendi boş defteriyle başlar. Bu yüzden veri kullanıcıya özel dizinde
-   (`%APPDATA%` / `QStandardPaths`) tutulur, proje klasöründe DEĞİL.
-2. **İki kurulum yolu:** (a) hazır `.exe` — çift tıkla çalışsın, kullanıcı
-   Python kurmasın; (b) kaynaktan kurulum — Python bilenler için.
-3. **Yabancının anlayacağı README + MIT LICENSE** (bkz. SPEC §10).
+v2.1 ve v2.2 şimdi **inşa edilmez**; sadece yol açık bırakılır (spec §11).
 
 ---
 
 ## Teknoloji (sabit)
 
-- **Python 3.11+**
-- **PySide6** — UI, system tray, frameless always-on-top mini widget, grafikler (**QtCharts**, PySide6 ile gelir, ekstra bağımlılık yok)
-- **psutil** — process listesi ve isimleri
-- **pywin32** — Windows'ta önplandaki pencereyi ve idle süresini okumak için
-- **sqlite3** — stdlib, veri kalıcılığı
-- **PyInstaller** — sonda `.exe` paketleme
-
-Yeni ağır bağımlılık ekleme. Grafik için matplotlib/pyqtgraph'a gitme;
-QtCharts yeterli. Eklemek istediğin başka bir kütüphane olursa **önce sor.**
+- **Tauri 2** kabuğu; çekirdek **Rust**, arayüz **React + TypeScript + Vite + Tailwind v4**.
+- Cargo workspace: `crates/core` (engine, veritabanı, kurallar), `crates/platform` (işletim sistemi), `src-tauri` (kabuk, tray, IPC).
+- SQLite (`rusqlite`, bundled), `x-win`, `user-idle`; ikonlar Lucide, yazı tipi Inter (yerel, CDN yok).
+- **Yeni bağımlılık eklemeden önce sor.** Plan'daki bağımlılık listesi dışına çıkma.
 
 ---
 
 ## Mimarinin kalbi: Engine / UI ayrımı
 
-Bu en kritik kural. Bozarsan her şey çöker.
-
-- **Engine** arka planda, UI penceresinden **bağımsız** yaşar. Saniyelik
-  tick'i, pencereye değil uygulamanın kendisine bağlı bir `QTimer` yürütür.
-  Pencere minimize edilse, gizlense, tray'e insin — engine durmaz.
-- **UI** hiçbir zaman kendi başına sayaç tutmaz. Sadece engine'in durumunu
-  **okur ve gösterir.**
-- **Tek doğruluk kaynağı engine'dir.** Zaman, sayaç, mod durumu tek yerde tutulur.
-
-"Uygulamayı aşağı alınca kronometre durmasın" gereksinimi tamamen buna bağlı.
+- **Engine** Rust tarafında kendi thread'inde yaşar. Pencere gizlense, küçülse,
+  tray'e insin; engine durmaz.
+- **UI** hiçbir zaman kendi sayacını tutmaz, `setInterval` ile süre artırmaz.
+  `engine:snapshot` olayını dinler, komut çağırır, gösterdiği her süre snapshot'tan
+  ya da sorgudan gelir.
+- **Tek doğruluk kaynağı engine'dir.** Zaman, sayaç, mod tek yerde tutulur.
 
 ---
 
-## Üç ayrı "zaman" — karıştırma
+## Zaman kuralları (ayrıntı: spec §6.3)
 
-1. **Düz kronometre:** manuel, duvar saati sayar, odağı umursamaz.
-2. **Odak-kilitli kronometre:** sadece whitelist'teki bir uygulama önplandayken sayar; başka uygulamaya (ör. Steam) geçince otomatik duraklar.
-3. **Pasif takipçi (arka plan):** engine çalıştığı sürece, kullanıcı hangi modu seçmiş olursa olsun, "hangi uygulama kaç saniye önplandaydı" bilgisini sürekli sayar. Günlük log bundan beslenir.
-
-**Pasif takipçi, gösterilen kronometreden bağımsızdır.** Kullanıcı düz
-kronometre modundayken bile per-app sayaç arka planda dönmeye devam eder.
-
----
-
-## Guardrail'ler — BUNLARI YAPMA
-
-- **Pomodoro yok.** Tamamen iptal edildi. Zamanlayıcı/mola döngüsü ekleme.
-- **Kilit / engelleme mekanizması yok.** Site/uygulama engelleme, hosts
-  dosyası, process öldürme — hiçbiri MVP'de yok. (Aşağıdaki "gelecek sınırı"na bak.)
-- **Chrome extension yok.**
-- **Gamification yok:** streak, rozet, puan, seri, kutlama animasyonu — hiçbiri.
-- **Bulut yok:** hesap sistemi, senkron, çoklu cihaz, giriş — hiçbiri. Tek makine, lokal.
-- **Bildirim spam'i yok.** En fazla sessiz, minimal geri bildirim.
+- **Serbest** duvar saatini sayar; boşta ya da ekran kilidi onu durdurmaz.
+- **Odak** sadece sayaç çalışırken, önde odağın saydığı uygulama varken ve kullanıcı boşta değilken sayar.
+- **Pasif takip** engine çalıştıkça, seçili moddan bağımsız sayar.
+- **Boşta süresi geriye dönük silinir:** eşik dolunca son girişten beri geçen süre takipten ve odaktan geri alınır.
+- **Ekran kilidi:** odak ve pasif takip hemen durur, Serbest sayar.
+- **Uyku / saat sıçraması** sayılmaz; çalışıyor/duraklatılmış durumu korunur. Süre gerçek zaman farkıyla ölçülür, tick sayılarak değil.
+- Aynı anda tek sayaç çalışır. Açılışta duraklatılmış Serbest ile başlanır.
 
 ---
 
-## Gelecek için sınır (şimdi inşa etme, sadece yolu açık bırak)
+## Guardrail'ler
 
-İleride bir "kilit" özelliği eklenecek (kronometre X saate ulaşana kadar
-belli site/uygulamalar açılamasın). Şimdi **yapma**, ama refactor gerekmesin
-diye şunları hazırla:
+**Kalıcı yasaklar:**
+- Pomodoro / mola döngüsü yok.
+- Gamification yok: streak, rozet, puan, kutlama animasyonu.
+- Bulut yok: hesap, senkron, çoklu cihaz, giriş.
+- Bildirim spam'i yok; en fazla sessiz, minimal geri bildirim.
+- Telemetri ve ağ isteği yok.
 
-1. **Odak-kilitli kronometrenin biriktirdiği "üretken saniye" değerini, gün
-   bazında temiz persist et.** Kilit geldiğinde "X saat doldu mu" diye bakacağı
-   sayı budur.
-2. Boş bir **`enforcement/`** modülü/klasörü bırak (şimdilik no-op).
-3. **Pencere başlığını (window title) zaten oku ve sakla**, ama MVP'de
-   filtreleme için **kullanma**. (İleride "Chrome içinde sadece belli sekmeler"
-   ayrımının temeli budur.)
+**Sürüme bağlı:**
+- Kilit v2.1'de, Chrome eklentisi v2.2'de gelir. O zamana kadar inşa edilmez.
+- Pencere başlıkları okunur, saklanır ve kategori kurallarında kullanılabilir.
+- CONTRIBUTING / katkı serbesttir.
 
 ---
 
-## Chrome kararı (netleşti)
+## Veri
 
-Process seviyesinde sadece `chrome.exe` görünür, hangi sekmede olunduğu
-görünmez. MVP'de **Chrome bütün olarak** whitelist'e girer (birinci yol).
-Sekme başlığına göre ayrım (ikinci yol) YAPILMAYACAK — sadece başlık okuma
-altyapısı hazır dursun (yukarıdaki gelecek sınırı #3).
+- Veri Tauri `app_data_dir()` altında `studytracker.db` dosyasındadır; proje klasöründe asla.
+- Uygulama kimliği `io.github.nurican1912.studytracker`; geliştirme derlemeleri `.dev` ekli kimliği kullanır (spec §9), gerçek veriye dokunmaz.
+- v1 Python kodu (`studytracker/`, `main.py`) **donduruldu**; dokunma. v2 eşdeğerliğe ulaşınca silinecek.
 
 ---
 
 ## Platform soyutlaması
 
-Önplandaki pencereyi ve idle süresini okuyan kod **tek bir arayüz arkasında**
-olsun (ör. `platform_win.py` + soyut `platform_base.py`). Böylece ileride mac
-istenirse tek yer değişir. Windows dışını şimdi implemente etme.
+Önplan pencere, boşta süresi ve ekran kilidi `core::platform::Platform`
+trait'i arkasındadır; uygulama `crates/platform` içindedir. Bir ortam
+desteklenmiyorsa (ör. Wayland) zarifçe geri çekil: özelliği kapat, çökme.
 
 ---
 
-## Kod ve çalışma tarzı
+## Dil
 
-- **Kod yazmadan önce mantığı kısaca açıkla**, sonra yaz. Kullanıcı önce mantığı görmek istiyor.
-- Dürüst ol, gereksiz onaylama yapma. Bir karar riskliyse veya SPEC'te belirsizse **dur ve sor**, tahminle ilerleme.
-- Kararları `SPEC.md`'deki inşa sırasına göre, adım adım ilerlet. Her adım çalışır durumda bitmeli.
-- UI metinleri **Türkçe**. Kod (değişken, fonksiyon, dosya adları, yorumlar) **İngilizce**.
-- Config ve veritabanı, kullanıcıya özel bir app-data dizininde tutulsun (ör. `QStandardPaths` / `%APPDATA%`), proje klasöründe değil.
-- Tek-instance guard koy: uygulama iki kez açılmasın.
+UI metni **sadece** `src/locales/tr.json` ve `src/locales/en.json` içinden gelir
+(TR + EN). Varsayılan sistem dilidir: `tr*` → TR, diğerleri → EN.
+Kod, yorumlar ve tanımlayıcılar **İngilizce**.
+
+---
+
+## Çalışma tarzı
+
+- **Kod yazmadan önce mantığı kısaca açıkla**, sonra yaz.
+- **Dürüst ol**, gereksiz onaylama yapma. Karar riskliyse dur ve sor.
+- **Her adım çalışır durumda bitmeli.** Adımları plan sırasıyla ilerlet.
+- Elle test sadece Windows'ta; macOS sadece CI.
+- UI UX Pro Max'in `design`, `brand`, `banner-design`, `slides` skill'leri **kullanılmaz**.
+- Commit'ler sadece çalışma dalına. **Push ve PR kullanıcıya sorularak** yapılır.
+- `.claude/` altındakini commit'leme.
+
+### Skill'ler (spec §14)
+
+| Aşama | Skill |
+|---|---|
+| Fikir → tasarım | superpowers:brainstorming |
+| Tasarım → plan | superpowers:writing-plans |
+| Uygulama | superpowers:using-git-worktrees → superpowers:subagent-driven-development; superpowers:test-driven-development + ponytail |
+| Hata | superpowers:systematic-debugging |
+| Arayüz | ui-ux-pro-max (ana) + satır içi mockup'lar; grafikler için dataviz |
+| Gerçek uygulamada görme | run (ekran görüntüsüyle doğrulama) |
+| Bitirme | verification-before-completion, code-review, security-review, simplify → superpowers:finishing-a-development-branch |
+| Dönemsel | ponytail-audit, ponytail-debt |
+
+Dil sunucuları: rust-analyzer-lsp, typescript-lsp (proje kapsamında kurulu).
