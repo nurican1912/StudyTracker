@@ -19,7 +19,7 @@ export function formatDuration(ms: number, locale: Locale): string {
 }
 
 export function formatTimeOfDay(ms: number, locale: Locale): string {
-  return new Date(ms).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12: false });
+  return new Date(ms).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 }
 
 export function lapProgress(ms: number): number {

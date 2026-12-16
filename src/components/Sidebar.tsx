@@ -7,20 +7,20 @@ const NARROW = "(max-width: 860px)";
 
 export default function Sidebar() {
   const { t } = useI18n();
-  const [manual, setManual] = useState(() => localStorage.getItem(STORAGE_KEY) === "1");
-  const [narrow, setNarrow] = useState(() => window.matchMedia(NARROW).matches);
+  const stored = () => localStorage.getItem(STORAGE_KEY) === "1";
+  const [collapsed, setCollapsed] = useState(() => stored() || window.matchMedia(NARROW).matches);
 
   useEffect(() => {
     const mq = window.matchMedia(NARROW);
-    const onChange = (e: MediaQueryListEvent) => setNarrow(e.matches);
+    // Entering narrow forces collapsed; leaving it restores the stored preference.
+    const onChange = (e: MediaQueryListEvent) => setCollapsed(e.matches || stored());
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
-  const collapsed = manual || narrow;
   const toggle = () => {
     const next = !collapsed;
-    setManual(next);
+    setCollapsed(next);
     localStorage.setItem(STORAGE_KEY, next ? "1" : "0");
   };
   const label = t(collapsed ? "sidebar.expand" : "sidebar.collapse");

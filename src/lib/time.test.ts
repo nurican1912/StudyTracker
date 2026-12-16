@@ -1,4 +1,4 @@
-import { formatClock, formatDuration, lapProgress, dayRange, dayKey } from "./time";
+import { formatTimeOfDay, formatClock, formatDuration, lapProgress, dayRange, dayKey } from "./time";
 
 test("formatClock", () => { expect(formatClock(0)).toBe("0:00:00"); expect(formatClock(5_077_000)).toBe("1:24:37"); });
 test("formatDuration tr/en", () => {
@@ -11,4 +11,10 @@ test("dayRange and dayKey use local midnight", () => {
   const d = new Date(2026, 11, 16, 15, 0);
   expect(dayRange(d)).toEqual({ fromMs: new Date(2026, 11, 16).getTime(), toMs: new Date(2026, 11, 17).getTime() });
   expect(dayKey(d)).toBe("2026-12-16");
+});
+
+test("formatTimeOfDay uses 00 not 24 at midnight", () => {
+  const ms = new Date(2026, 11, 16, 0, 5).getTime();
+  expect(formatTimeOfDay(ms, "en")).toBe("00:05");
+  expect(formatTimeOfDay(ms, "tr")).toBe("00:05");
 });
