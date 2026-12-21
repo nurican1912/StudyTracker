@@ -16,6 +16,7 @@
   "topApps.empty": "Henüz veri yok",
   "week.title": "Bu hafta",
   "week.dayValue": "{day}: {time}",
+  "note.title": "Not",
   "note.label": "Günün notu",
   "note.placeholder": "Bugün ne yaptın? Kısa bir not ekle…",
   "tracking.unsupported": "Bu sistemde otomatik takip desteklenmiyor",

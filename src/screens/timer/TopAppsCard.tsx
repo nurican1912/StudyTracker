@@ -4,11 +4,16 @@ import { appColor, appInitials } from "../../lib/apps";
 import { formatDuration } from "../../lib/time";
 import { usePolled } from "./usePolled";
 
-export default function TopAppsCard({ fromMs, toMs }: { fromMs: number; toMs: number }) {
+export default function TopAppsCard({ fromMs, toMs, limit = 3, className = "" }: {
+  fromMs: number;
+  toMs: number;
+  limit?: number;
+  className?: string;
+}) {
   const { t, locale } = useI18n();
-  const apps = usePolled(() => engine.topApps(fromMs, toMs, 3), [fromMs, toMs]);
+  const apps = usePolled(() => engine.topApps(fromMs, toMs, limit), [fromMs, toMs, limit]);
   return (
-    <section className="rounded-lg border border-border bg-card px-3.5 py-3">
+    <section className={`flex min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-card px-3.5 py-3 ${className}`}>
       <h2 className="mb-2 text-[11.5px] font-medium text-muted-fg">{t("topApps.title")}</h2>
       {apps?.length === 0 && <p className="py-[3px] text-[12.5px] text-muted-fg">{t("topApps.empty")}</p>}
       {apps?.map((a) => (

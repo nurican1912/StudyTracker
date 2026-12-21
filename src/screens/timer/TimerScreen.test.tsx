@@ -11,13 +11,15 @@ const snap: Snapshot = {
   foreground: null, away: null, trackingSupported: true, nowMs: new Date(2026, 11, 16, 10).getTime(), seq: 1,
 };
 let cmds: string[];
+let topAppsArgs: Record<string, unknown>[];
 beforeEach(() => {
   cmds = [];
-  mockIPC((cmd) => {
+  topAppsArgs = [];
+  mockIPC((cmd, args) => {
     cmds.push(cmd);
     if (cmd === "get_snapshot") return snap;
     if (cmd === "day_summary") return { activeMs: 0, idleMs: 0 };
-    if (cmd === "top_apps") return [];
+    if (cmd === "top_apps") { topAppsArgs.push(args as Record<string, unknown>); return []; }
     if (cmd === "get_note") return "";
     return null;
   }, { shouldMockEvents: true });
@@ -56,4 +58,19 @@ test("R works after a button click; Space on a focused button toggles once", asy
   screen.getByRole("button", { name: "Sıfırla" }).focus();
   await user.keyboard(" ");
   expect(timerCmds().at(-1)).toBe("timer_reset");
+});
+
+test("home shows the layout C cards", async () => {
+  render(<I18nProvider locale="tr"><TimerScreen /></I18nProvider>);
+  expect(await screen.findByRole("heading", { name: "Bu hafta" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Bugün" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "En çok kullanılan" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Not" })).toBeInTheDocument();
+  expect(screen.getByRole("textbox", { name: "Günün notu" })).toBeInTheDocument();
+});
+
+test("top apps lists up to 8 apps until the focus card takes its place", async () => {
+  render(<I18nProvider locale="tr"><TimerScreen /></I18nProvider>);
+  await screen.findByRole("heading", { name: "En çok kullanılan" });
+  expect(topAppsArgs.at(-1)).toMatchObject({ limit: 8 });
 });

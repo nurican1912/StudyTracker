@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { engine } from "../../lib/engine";
 import { useI18n } from "../../lib/i18n";
 
@@ -9,7 +9,6 @@ export function NoteField({ day }: { day: string }) {
   const [text, setText] = useState("");
   // Read-only until the stored note is in, so typing can never replace it. A failed load stays read-only.
   const [loaded, setLoaded] = useState(false);
-  const area = useRef<HTMLTextAreaElement>(null);
   const textRef = useRef("");
   const dayRef = useRef(day);
   const dirty = useRef(false); // typed since the last save
@@ -35,30 +34,25 @@ export function NoteField({ day }: { day: string }) {
     return () => { alive = false; flush(day); };
   }, [day]);
 
-  useLayoutEffect(() => {
-    const el = area.current;
-    if (!el) return;
-    el.style.height = "auto";
-    el.style.height = `${el.scrollHeight}px`;
-  }, [text]);
-
   return (
-    <textarea
-      ref={area}
-      rows={1}
-      readOnly={!loaded}
-      value={text}
-      aria-label={t("note.label")}
-      placeholder={t("note.placeholder")}
-      onChange={(e) => {
-        textRef.current = e.target.value;
-        dirty.current = true;
-        setText(e.target.value);
-        window.clearTimeout(timer.current);
-        timer.current = window.setTimeout(() => flush(dayRef.current), DEBOUNCE_MS);
-      }}
-      onBlur={() => flush(dayRef.current)}
-      className="mt-2.5 block w-full resize-none overflow-hidden rounded-md border border-border bg-card px-3 py-[9px] text-[12.5px] text-fg placeholder:text-muted-fg focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
-    />
+    <section className="flex min-h-0 flex-col rounded-lg border border-border bg-card px-3.5 py-3">
+      <h2 className="mb-2 text-[11.5px] font-medium text-muted-fg">{t("note.title")}</h2>
+      <textarea
+        rows={2}
+        readOnly={!loaded}
+        value={text}
+        aria-label={t("note.label")}
+        placeholder={t("note.placeholder")}
+        onChange={(e) => {
+          textRef.current = e.target.value;
+          dirty.current = true;
+          setText(e.target.value);
+          window.clearTimeout(timer.current);
+          timer.current = window.setTimeout(() => flush(dayRef.current), DEBOUNCE_MS);
+        }}
+        onBlur={() => flush(dayRef.current)}
+        className="block min-h-0 w-full flex-1 resize-none overflow-auto rounded-md border border-border bg-bg px-3 py-[9px] text-[12.5px] text-fg placeholder:text-muted-fg focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+      />
+    </section>
   );
 }

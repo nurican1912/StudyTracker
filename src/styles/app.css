@@ -10,10 +10,10 @@
   --st-border: #e4e4e7;
   --st-soft: #ededf0;
   --st-track: #ededf0;
-  --st-accent: #0f766e;
+  --st-accent: #0e7490;
   --st-on-accent: #ffffff;
-  --st-g1: #3cc4b4;
-  --st-g2: #0f766e;
+  --st-g1: #22d3ee;
+  --st-g2: #0e7490;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -26,10 +26,10 @@
     --st-border: #333335;
     --st-soft: #2d2d30;
     --st-track: #2a2a2d;
-    --st-accent: #2dd4bf;
-    --st-on-accent: #042f2e;
-    --st-g1: #0e7c72;
-    --st-g2: #5eead4;
+    --st-accent: #22d3ee;
+    --st-on-accent: #083344;
+    --st-g1: #0e7490;
+    --st-g2: #67e8f9;
   }
 }
 
