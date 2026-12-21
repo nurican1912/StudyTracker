@@ -298,7 +298,8 @@ Halkanın üstünde ya da içinde sayaç rakamları dışında **hiç yazı yok*
 
 **Düğmeler:** Köşeleri yuvarlatılmış kare, sadece ikon. Fare üzerine gelince
 ya da klavyeyle odaklanınca ad ve kısayol görünür. Her düğme `aria-label` taşır.
-| Mod | Sol (ikincil) | Sağ (birincil, büyük) |
+İkisi aynı boyuttadır (52 px, kullanıcı isteği 2026-12-21); birincil düğme rengiyle ayrılır.
+| Mod | Sol (ikincil) | Sağ (birincil) |
 |---|---|---|
 | Serbest | ↺ Sıfırla (R) | ▶/⏸ Başlat/Duraklat (Boşluk) |
 | Odak | ■ Odağı bitir | ▶/⏸ Başlat/Duraklat (Boşluk) |

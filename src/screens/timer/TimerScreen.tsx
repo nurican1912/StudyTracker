@@ -77,7 +77,7 @@ export default function TimerScreen() {
           </div>
           <div className="mt-[18px] flex items-center justify-center gap-3.5">
             <IconButton label={t("action.reset")} shortcut="R" onClick={() => engine.reset().catch(() => {})}>
-              <RotateCcw aria-hidden className="size-[18px]" />
+              <RotateCcw aria-hidden className="size-[22px]" />
             </IconButton>
             <IconButton
               primary

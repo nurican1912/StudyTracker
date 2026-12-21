@@ -16,8 +16,8 @@ export function IconButton({ label, shortcut, shortcutLabel = shortcut, primary,
       aria-label={label}
       aria-keyshortcuts={shortcut}
       onClick={onClick}
-      className={`group relative grid place-items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-        primary ? "size-14 rounded-[14px] bg-accent text-on-accent" : "size-11 rounded-xl bg-soft text-fg"
+      className={`group relative grid size-[52px] place-items-center rounded-[14px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+        primary ? "bg-accent text-on-accent" : "bg-soft text-fg"
       }`}
     >
       {children}
