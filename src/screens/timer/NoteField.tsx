@@ -51,7 +51,7 @@ export function NoteField({ day }: { day: string }) {
           timer.current = window.setTimeout(() => flush(dayRef.current), DEBOUNCE_MS);
         }}
         onBlur={() => flush(dayRef.current)}
-        className="block min-h-0 w-full flex-1 resize-none overflow-auto rounded-md border border-border bg-bg px-3 py-[9px] text-[12.5px] text-fg placeholder:text-muted-fg focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+        className="block min-h-0 w-full flex-1 resize-none overflow-auto rounded-sm bg-transparent text-[12.5px] leading-5 text-fg placeholder:text-muted-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       />
     </section>
   );

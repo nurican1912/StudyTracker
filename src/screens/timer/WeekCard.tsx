@@ -48,7 +48,7 @@ export default function WeekCard({ nowMs, className = "" }: { nowMs: number; cla
                   />
                 )}
               </div>
-              <span aria-hidden className={`mt-1 text-center text-[10.5px] ${today ? "font-medium text-fg" : "text-muted-fg"}`}>
+              <span aria-hidden className={`mt-1 text-center text-[10px] tracking-tight ${today ? "font-medium text-fg" : "text-muted-fg"}`}>
                 {short.format(d.fromMs)}
               </span>
             </li>

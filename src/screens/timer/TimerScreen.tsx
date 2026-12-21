@@ -66,31 +66,31 @@ export default function TimerScreen() {
               <span className="tabular-nums">{clock}</span>
             </Ring>
           </div>
-        <div className="flex items-center justify-center gap-2 text-[12px] text-muted-fg">
-          {running && (
-            <span
-              aria-hidden
-              className="size-[7px] flex-none rounded-full bg-accent shadow-[0_0_0_3px_color-mix(in_srgb,var(--st-accent)_15%,transparent)] dark:shadow-[0_0_0_3px_color-mix(in_srgb,var(--st-accent)_18%,transparent)]"
-            />
-          )}
-          {snap ? statusText(snap, t, locale) : t("status.ready")}
-        </div>
-        <div className="mt-[18px] flex items-center justify-center gap-3.5">
-          <IconButton label={t("action.reset")} shortcut="R" onClick={() => engine.reset().catch(() => {})}>
-            <RotateCcw aria-hidden className="size-[18px]" />
-          </IconButton>
-          <IconButton
-            primary
-            label={t(running ? "action.pause" : "action.start")}
-            shortcut="Space"
-            shortcutLabel={t("key.space")}
-            onClick={() => engine.toggle().catch(() => {})}
-          >
-            {running
-              ? <Pause aria-hidden fill="currentColor" className="size-[22px]" />
-              : <Play aria-hidden fill="currentColor" className="size-[22px]" />}
-          </IconButton>
-        </div>
+          <div className="flex items-center justify-center gap-2 text-[12px] text-muted-fg">
+            {running && (
+              <span
+                aria-hidden
+                className="size-[7px] flex-none rounded-full bg-accent shadow-[0_0_0_3px_color-mix(in_srgb,var(--st-accent)_15%,transparent)] dark:shadow-[0_0_0_3px_color-mix(in_srgb,var(--st-accent)_18%,transparent)]"
+              />
+            )}
+            {snap ? statusText(snap, t, locale) : t("status.ready")}
+          </div>
+          <div className="mt-[18px] flex items-center justify-center gap-3.5">
+            <IconButton label={t("action.reset")} shortcut="R" onClick={() => engine.reset().catch(() => {})}>
+              <RotateCcw aria-hidden className="size-[18px]" />
+            </IconButton>
+            <IconButton
+              primary
+              label={t(running ? "action.pause" : "action.start")}
+              shortcut="Space"
+              shortcutLabel={t("key.space")}
+              onClick={() => engine.toggle().catch(() => {})}
+            >
+              {running
+                ? <Pause aria-hidden fill="currentColor" className="size-[22px]" />
+                : <Play aria-hidden fill="currentColor" className="size-[22px]" />}
+            </IconButton>
+          </div>
         </div>
         <WeekCard nowMs={snap?.nowMs ?? Date.now()} className="min-h-0" />
         <div className="col-span-2 col-start-2 flex min-h-0 flex-col">
