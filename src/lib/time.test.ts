@@ -1,4 +1,4 @@
-import { formatTimeOfDay, formatClock, formatDuration, lapProgress, dayRange, dayKey } from "./time";
+import { formatTimeOfDay, formatClock, formatDuration, lapProgress, dayRange, dayKey, weekDays } from "./time";
 
 test("formatClock", () => { expect(formatClock(0)).toBe("0:00:00"); expect(formatClock(5_077_000)).toBe("1:24:37"); });
 test("formatDuration tr/en", () => {
@@ -17,4 +17,19 @@ test("formatTimeOfDay uses 00 not 24 at midnight", () => {
   const ms = new Date(2026, 11, 16, 0, 5).getTime();
   expect(formatTimeOfDay(ms, "en")).toBe("00:05");
   expect(formatTimeOfDay(ms, "tr")).toBe("00:05");
+});
+
+test("weekDays starts on Monday at local midnight and covers 7 contiguous days", () => {
+  const days = weekDays(new Date(2026, 11, 20, 15)); // a Sunday
+  expect(days).toHaveLength(7);
+  expect(days[0].fromMs).toBe(new Date(2026, 11, 14).getTime());
+  days.forEach((d, i) => {
+    expect(new Date(d.fromMs).getHours()).toBe(0);
+    if (i < 6) expect(d.toMs).toBe(days[i + 1].fromMs);
+  });
+  expect(days[6].toMs).toBe(new Date(2026, 11, 21).getTime());
+});
+
+test("weekDays on a Monday starts that same day", () => {
+  expect(weekDays(new Date(2026, 11, 14, 0, 5))[0].fromMs).toBe(new Date(2026, 11, 14).getTime());
 });

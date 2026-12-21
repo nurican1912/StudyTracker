@@ -36,3 +36,9 @@ export function dayRange(d: Date): { fromMs: number; toMs: number } {
 export function dayKey(d: Date): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
+
+// Monday-first week containing d; built from calendar dates so DST days keep their real length.
+export function weekDays(d: Date): { fromMs: number; toMs: number }[] {
+  const monday = d.getDate() - ((d.getDay() + 6) % 7);
+  return Array.from({ length: 7 }, (_, i) => dayRange(new Date(d.getFullYear(), d.getMonth(), monday + i)));
+}

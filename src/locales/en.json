@@ -14,6 +14,8 @@
   "today.idle": "Idle",
   "topApps.title": "Most used",
   "topApps.empty": "No data yet",
+  "week.title": "This week",
+  "week.dayValue": "{day}: {time}",
   "note.label": "Today's note",
   "note.placeholder": "What did you do today? Add a short note…",
   "tracking.unsupported": "Automatic tracking isn't supported on this system",
