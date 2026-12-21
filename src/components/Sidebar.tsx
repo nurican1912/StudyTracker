@@ -7,20 +7,21 @@ const NARROW = "(max-width: 860px)";
 
 export default function Sidebar() {
   const { t } = useI18n();
-  const stored = () => localStorage.getItem(STORAGE_KEY) === "1";
-  const [collapsed, setCollapsed] = useState(() => stored() || window.matchMedia(NARROW).matches);
+  const [pref, setPref] = useState(() => localStorage.getItem(STORAGE_KEY) === "1");
+  const [narrow, setNarrow] = useState(() => window.matchMedia(NARROW).matches);
 
   useEffect(() => {
     const mq = window.matchMedia(NARROW);
-    // Entering narrow forces collapsed; leaving it restores the stored preference.
-    const onChange = (e: MediaQueryListEvent) => setCollapsed(e.matches || stored());
+    const onChange = (e: MediaQueryListEvent) => setNarrow(e.matches);
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
+  // Narrow windows stay collapsed (no toggle); the stored preference applies again when wide.
+  const collapsed = narrow || pref;
   const toggle = () => {
-    const next = !collapsed;
-    setCollapsed(next);
+    const next = !pref;
+    setPref(next);
     localStorage.setItem(STORAGE_KEY, next ? "1" : "0");
   };
   const label = t(collapsed ? "sidebar.expand" : "sidebar.collapse");
@@ -39,17 +40,19 @@ export default function Sidebar() {
       >
         <i className="size-4 flex-none rounded bg-accent" aria-hidden />
         {!collapsed && <span>StudyTracker</span>}
-        <button
-          type="button"
-          onClick={toggle}
-          aria-label={label}
-          title={label}
-          className={`flex rounded p-0.5 text-muted-fg hover:text-fg focus-visible:outline-2 focus-visible:outline-accent ${
-            collapsed ? "" : "ml-auto"
-          }`}
-        >
-          <PanelLeftClose size={16} className={collapsed ? "-scale-x-100" : ""} aria-hidden />
-        </button>
+        {!narrow && (
+          <button
+            type="button"
+            onClick={toggle}
+            aria-label={label}
+            title={label}
+            className={`flex rounded p-0.5 text-muted-fg hover:text-fg focus-visible:outline-2 focus-visible:outline-accent ${
+              collapsed ? "" : "ml-auto"
+            }`}
+          >
+            <PanelLeftClose size={16} className={collapsed ? "-scale-x-100" : ""} aria-hidden />
+          </button>
+        )}
       </div>
       <a
         href="#timer"

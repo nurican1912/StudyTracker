@@ -43,14 +43,14 @@ test("sidebar restores collapsed state from localStorage", () => {
   expect(setup()).toHaveAttribute("data-collapsed", "true");
 });
 
-test("narrow collapses automatically, manual expand works, leaving narrow restores preference", async () => {
+test("narrow collapses without a toggle; leaving narrow restores the preference", async () => {
+  localStorage.setItem("st.sidebarCollapsed", "0");
   const root = setup();
   setNarrow(true);
   expect(root).toHaveAttribute("data-collapsed", "true");
-  expect(localStorage.getItem("st.sidebarCollapsed")).toBeNull();
-  await userEvent.click(screen.getByRole("button", { name: "Expand menu" }));
-  expect(root).toHaveAttribute("data-collapsed", "false");
-  setNarrow(true);
+  expect(screen.queryByRole("button")).toBeNull();
+  expect(localStorage.getItem("st.sidebarCollapsed")).toBe("0");
   setNarrow(false);
-  expect(root).toHaveAttribute("data-collapsed", "false"); // stored "0"
+  expect(root).toHaveAttribute("data-collapsed", "false");
+  expect(screen.getByRole("button", { name: "Collapse menu" })).toBeInTheDocument();
 });

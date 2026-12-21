@@ -2,6 +2,7 @@
 @import "@fontsource-variable/inter";
 
 :root {
+  color-scheme: light dark;
   --st-bg: #fafafa;
   --st-side: #f4f4f5;
   --st-card: #ffffff;
