@@ -1,3 +1,5 @@
+<img src="src-tauri/icons/app-icon.svg" alt="" width="96" height="96">
+
 # StudyTracker
 
 A simple, **fully local** study-tracking desktop app for Windows. A stopwatch

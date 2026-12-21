@@ -127,7 +127,8 @@ pub fn build(app: &AppHandle) -> tauri::Result<TrayUi> {
     let quit_item = MenuItem::with_id(app, "quit", &strings.quit, true, None::<&str>)?;
     let menu = Menu::with_items(app, &[&window_item, &timer_item, &separator, &quit_item])?;
 
-    let mut builder = TrayIconBuilder::new()
+    let tray = TrayIconBuilder::new()
+        .icon(tauri::include_image!("icons/tray.png"))
         .tooltip("StudyTracker · 0:00:00")
         .menu(&menu)
         .show_menu_on_left_click(false)
@@ -158,11 +159,8 @@ pub fn build(app: &AppHandle) -> tauri::Result<TrayUi> {
             {
                 show_main(tray.app_handle());
             }
-        });
-    if let Some(icon) = app.default_window_icon() {
-        builder = builder.icon(icon.clone());
-    }
-    let tray = builder.build(app)?;
+        })
+        .build(app)?;
 
     Ok(TrayUi {
         tray,

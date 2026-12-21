@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { PanelLeftClose, Timer } from "lucide-react";
 import { useI18n } from "../lib/i18n";
+import Logo from "./Logo";
 
 const STORAGE_KEY = "st.sidebarCollapsed";
 const NARROW = "(max-width: 860px)";
@@ -38,7 +39,7 @@ export default function Sidebar() {
           collapsed ? "flex-col gap-3 pb-3.5 pt-1" : "gap-2 pb-3.5 pl-2 pr-1 pt-1"
         }`}
       >
-        <i className="size-4 flex-none rounded bg-accent" aria-hidden />
+        <Logo />
         {!collapsed && <span>StudyTracker</span>}
         {!narrow && (
           <button

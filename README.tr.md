@@ -1,3 +1,5 @@
+<img src="src-tauri/icons/app-icon.svg" alt="" width="96" height="96">
+
 # StudyTracker
 
 Windows için sade, **tamamen yerel** bir çalışma-takip masaüstü uygulaması.

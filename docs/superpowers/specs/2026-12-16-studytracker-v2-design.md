@@ -193,6 +193,12 @@ Kullanıcının isteği: ekran küçük pencerede de tam ekranda da aynı görü
   kenarlıklar, gölge yok. İstisna: açılır menüler ve mini pencere hafif
   gölgeyle yüzeyden ayrılır.
 - İkonlar SVG, Lucide ailesi. Emoji yok.
+- **Logo (kullanıcı çizdi, 2026-12-21 onaylı):** açık halka + akrep ve yelkovan
+  + sağ üstte nokta. Uygulama simgesi koyu zeminli (#0F172A, işaret #22D3EE);
+  zeminsiz turkuaz açık görev çubuğunda okunmuyor (1,6:1). 24 px ve altındaki
+  simgelerde ve tray simgesinde nokta yok, o boyutta halkaya karışıyor.
+  Uygulama içinde (kenar çubuğu) zeminsiz ve accent renginde.
+  Kaynak: `src-tauri/icons/app-icon.svg` ve `app-icon-small.svg`.
 - Masaüstü bağlamı: fare + klavye. UI UX Pro Max'in mobil kuralları (44 px
   dokunma, mobile-first) birebir uygulanmaz. Ama her etkileşimli öğe
   klavyeyle erişilebilir olur ve görünür odak halkası taşır.
