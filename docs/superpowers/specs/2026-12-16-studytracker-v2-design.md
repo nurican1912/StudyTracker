@@ -215,7 +215,9 @@ Kullanıcının isteği: ekran küçük pencerede de tam ekranda da aynı görü
 - Pencere başlık çubuğunun sağında mini pencereyi açan bir ikon bulunur.
   **Benim kararım:** Windows ve Linux'ta özel başlık çubuğu; macOS'ta yerel
   trafik ışıkları korunur (overlay başlık stili).
-- **Benim kararım:** dar pencerede kenar çubuğu kendiliğinden daralır.
+- **Benim kararım:** dar pencerede (860 px ve altı) kenar çubuğu kendiliğinden
+  daralır ve orada açılamaz; genişletme düğmesi gizlenir. Açılsaydı yer
+  halkadan alınır, düğmeler kartların üstüne binerdi.
   Minimum pencere boyutu, ana ekranın tamamı sığacak şekilde belirlenir.
 - **Her boyutta aynı görüntü (kullanıcı isteği, 2026-12-17).** Düzen her
   boyutta aynı kalır; dar pencerede tek kolona dönmez.
@@ -593,7 +595,8 @@ Platform katmanı (trait + sistem başına uygulama)  ← önplan penceresi, bo�
   - yedek yol: `windows` crate (GetForegroundWindow, GetLastInputInfo).
 - **Desteklenmeyen ortam** (ör. Wayland'da önplan okunamıyorsa):
   - Uygulama çökmez.
-  - Ana ekranda sessiz bir bilgi çıkar: "Bu sistemde otomatik takip desteklenmiyor".
+  - Ana ekranda, kartların üstünde ayrı bir satırda sessiz bir bilgi çıkar:
+    "Bu sistemde otomatik takip desteklenmiyor".
   - Serbest çalışır; odaklar başlatılamaz ve nedeni açıklanır.
 - macOS'ta pencere başlığı izni yoksa takip uygulama adıyla devam eder. Ayarlarda izni verme yolu gösterilir.
 
@@ -710,9 +713,10 @@ Platform katmanı (trait + sistem başına uygulama)  ← önplan penceresi, bo�
   - kapsam: sayaç kuralları, boşta, uyku boşluğu, gece yarısı bölünmesi,
     odak izin/yasak mantığı, kategori eşleşmesi, migration, v1 içe aktarma
     (örnek v1 veritabanıyla).
-- **Arayüz:** bileşen testleri (halka oranları, Odak kartı klavye gezintisi, kolon
-  genişlikleri,
-  düğme durumları, not otomatik kaydı).
+- **Arayüz:** bileşen testleri (halka oranları, Odak kartı klavye gezintisi,
+  düğme durumları, not otomatik kaydı). Kolon genişlikleri ve halka boyu
+  ekran görüntüsüyle kontrol edilir (720×600, açılış boyutu, tam ekran);
+  test ortamı sayfa düzenini hesaplamaz.
 - **Gerçek uygulama:**
   - Windows'ta elle doğrulama ve ekran görüntüsü kontrolü;
   - Linux'ta Hyper-V Ubuntu'da (X11 ve Wayland ayrı ayrı);
