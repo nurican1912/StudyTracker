@@ -15,10 +15,11 @@
         "label": "main",
         "title": "StudyTracker",
         "width": 960,
-        "height": 760,
+        "height": 640,
         "minWidth": 720,
-        "minHeight": 680,
-        "decorations": false
+        "minHeight": 600,
+        "decorations": false,
+        "visible": false
       }
     ],
     "security": {

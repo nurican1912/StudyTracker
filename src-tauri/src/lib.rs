@@ -1,5 +1,6 @@
 mod commands;
 mod tray;
+mod window;
 
 use commands::{lock, publish};
 use std::panic::AssertUnwindSafe;
@@ -70,11 +71,17 @@ pub fn run() {
                     std::thread::sleep(Duration::from_millis((1000 - now.rem_euclid(1000)) as u64));
                 }
             });
+            if let Some(w) = app.get_webview_window("main") {
+                window::fit_main_window(&w);
+            }
             Ok(())
         })
         .on_window_event(|window, event| {
             if window.label() != "main" {
                 return;
+            }
+            if let WindowEvent::Resized(size) = event {
+                window::apply_zoom(window, *size);
             }
             if let WindowEvent::CloseRequested { api, .. } = event {
                 api.prevent_close();
