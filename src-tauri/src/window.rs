@@ -7,7 +7,7 @@ const MIN_W: f64 = 720.0;
 const MIN_H: f64 = 600.0;
 const OPEN_FRACTION: f64 = 0.75;
 
-/// Page zoom for a window of this logical size: the layout always sees at least 960x760.
+/// Page zoom for a window of this logical size: windows below 960x760 keep zoom 1 and the layout sees their real size.
 pub fn ui_zoom(width: f64, height: f64) -> f64 {
     (height / BASE_H).min(width / BASE_W).clamp(1.0, MAX_ZOOM)
 }
@@ -20,7 +20,15 @@ pub fn initial_size(work_width: f64, work_height: f64) -> (f64, f64) {
 
 /// Sizes, centres and shows the main window. Failures are ignored: the config size applies.
 pub fn fit_main_window(window: &WebviewWindow) {
-    if let Ok(Some(monitor)) = window.current_monitor() {
+    // no current monitor (e.g. Wayland): use the first available one
+    let monitor = match window.current_monitor() {
+        Ok(Some(m)) => Some(m),
+        _ => window
+            .available_monitors()
+            .ok()
+            .and_then(|monitors| monitors.into_iter().next()),
+    };
+    if let Some(monitor) = monitor {
         let work = monitor
             .work_area()
             .size
@@ -30,16 +38,16 @@ pub fn fit_main_window(window: &WebviewWindow) {
         let _ = window.center();
         let _ = window.set_zoom(ui_zoom(w, h));
     }
-    // shown last (also with no monitor, e.g. Wayland) so the window never flashes at the wrong size
+    // shown last (also with no monitor at all) so the window never flashes at the wrong size
     let _ = window.show();
 }
 
-pub fn apply_zoom(window: &Window, size: PhysicalSize<u32>) {
+pub fn apply_zoom(window: &Window, size: PhysicalSize<u32>, scale_factor: f64) {
     // a minimized window reports 0x0 on Windows
     if size.width == 0 || size.height == 0 {
         return;
     }
-    let logical = size.to_logical::<f64>(window.scale_factor().unwrap_or(1.0));
+    let logical = size.to_logical::<f64>(scale_factor);
     if let Some(webview) = window.app_handle().get_webview_window(window.label()) {
         let _ = webview.set_zoom(ui_zoom(logical.width, logical.height));
     }

@@ -80,8 +80,17 @@ pub fn run() {
             if window.label() != "main" {
                 return;
             }
-            if let WindowEvent::Resized(size) = event {
-                window::apply_zoom(window, *size);
+            match event {
+                WindowEvent::Resized(size) => {
+                    window::apply_zoom(window, *size, window.scale_factor().unwrap_or(1.0));
+                }
+                // the event's own values: no guarantee the window already reports the new scale
+                WindowEvent::ScaleFactorChanged {
+                    scale_factor,
+                    new_inner_size,
+                    ..
+                } => window::apply_zoom(window, *new_inner_size, *scale_factor),
+                _ => {}
             }
             if let WindowEvent::CloseRequested { api, .. } = event {
                 api.prevent_close();
