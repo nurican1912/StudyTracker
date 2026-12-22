@@ -100,8 +100,8 @@ export default function FocusEditor({ focus, saveLabel, onClose, onSaved }: {
     setBusy(false);
   };
 
-  const count = (n: number) => (n > 0 ? <> <span className="tabular-nums">{n}</span></> : null);
-  const tabClass = (on: boolean) => `h-7 flex-1 rounded-[6px] text-[12px] font-medium ${FOCUS_RING} ${on ? "bg-accent/10 text-accent" : "text-muted-fg"}`;
+  const count = (n: number) => (n > 0 ? <> <span className="tabular-nums text-accent">{n}</span></> : null);
+  const tabClass = (on: boolean) => `h-7 flex-1 rounded-[6px] text-[12px] font-medium ${FOCUS_RING} ${on ? "bg-card text-fg shadow-sm" : "text-muted-fg"}`;
   const segClass = "grid h-8 flex-1 cursor-pointer place-items-center text-[12.5px] peer-checked:bg-accent/10 peer-checked:font-medium peer-checked:text-accent peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2 peer-focus-visible:outline-accent";
   const ROW = "flex cursor-pointer items-center gap-2 rounded-md py-1.5 pr-2 text-[12.5px] has-[:disabled]:cursor-default has-[:disabled]:opacity-60";
   const CHECK = "size-3.5 flex-none accent-[var(--st-accent)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent";
