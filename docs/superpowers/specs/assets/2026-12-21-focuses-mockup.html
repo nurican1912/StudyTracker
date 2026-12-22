@@ -82,7 +82,7 @@ body{margin:0;font-family:var(--font-sans,system-ui,sans-serif);color:var(--fore
 .fh{display:flex;align-items:center;gap:8px}
 .fh b{font-size:13.5px;font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .badge{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:500;color:var(--acc)}
-.items{display:flex;flex-wrap:wrap;gap:5px;min-height:22px}
+.items{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-height:22px}
 .it{display:flex;align-items:center;gap:5px;font-size:11.5px;border:1px solid var(--bd);border-radius:5px;padding:2px 6px}
 .fc .sum{display:flex;justify-content:space-between;margin-bottom:5px}
 .fc .sum b{font-weight:600;font-variant-numeric:tabular-nums}
@@ -112,10 +112,13 @@ body{margin:0;font-family:var(--font-sans,system-ui,sans-serif);color:var(--fore
 .lb{font-size:12px;font-weight:500;padding:0}
 .lb em{font-style:normal;font-weight:400;color:var(--mfg)}
 .inp{border:1px solid var(--bd);border-radius:6px;padding:0 9px;height:32px;background:var(--bg);width:100%}
-.rad{display:grid;grid-template-columns:16px 1fr;gap:2px 8px;border:1px solid var(--bd);border-radius:7px;padding:9px 10px;cursor:pointer}
-.rad:has(:checked){border-color:var(--acc);background:var(--accbg)}
-.rad input{accent-color:var(--acc);margin:1px 0 0}
-.rad b{font-weight:500}.rad small{grid-column:2;font-size:11.5px;color:var(--mfg);line-height:1.4}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--bd);border-radius:7px;overflow:hidden}
+.seg label{position:relative;text-align:center;padding:7px;font-weight:500;color:var(--mfg);cursor:pointer}
+.seg label+label{border-left:1px solid var(--bd)}
+.seg input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.seg label:has(:checked){background:var(--accbg);color:var(--acc)}
+.seg label:has(:focus-visible){outline:2px solid var(--acc);outline-offset:-2px}
+.hlp{font-size:11.5px;color:var(--mfg);line-height:1.4}
 .goal{display:flex;align-items:center;gap:6px;color:var(--mfg)}
 .goal input{width:52px;text-align:right;font-variant-numeric:tabular-nums;color:var(--fg)}
 .srch{position:relative}.srch svg{position:absolute;left:9px;top:9px;color:var(--mfg)}.srch input{padding-left:30px}
@@ -156,7 +159,7 @@ const ic=(n,s=16)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="no
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CATS=[['work','Çalışma',0,'#2563EB'],['prog','Programlama',1,'#2563EB'],['docs','Belgeler',1,'#2563EB'],['design','Tasarım',1,'#2563EB'],['learn','Öğrenme',1,'#2563EB'],['comm','İletişim',0,'#D97706'],['fun','Eğlence',0,'#DB2777'],['game','Oyun',1,'#DB2777'],['video','Video ve müzik',1,'#DB2777'],['social','Sosyal medya',1,'#DB2777']];
 const APPS=[['code','Visual Studio Code','#2563EB','VS'],['chrome','Google Chrome','#EA4335','GC'],['obsidian','Obsidian','#7C3AED','Ob'],['figma','Figma','#0EA5E9','Fi'],['anki','Anki','#4C7BD9','An'],['steam','Steam','#1B2838','St'],['discord','Discord','#5865F2','Di'],['spotify','Spotify','#16A34A','Sp']];
-const RULE={allow:'Sadece bunlar sayılır',deny:'Bunlar hariç her şey sayılır'};
+const HELP={allow:'Başka bir uygulama öndeyken sayaç bekler.',deny:'Bunların dışındaki her uygulama sayılır.'};
 let F=[{id:1,name:'Çalışma',mode:'allow',items:['work'],today:'1sa 10dk',goal:null},
  {id:2,name:'Ders',mode:'allow',items:['learn','code','obsidian','anki'],today:'3sa 12dk',goal:[4,0],pct:80,run:true},
  {id:3,name:'Proje',mode:'deny',items:['fun','discord'],today:'45dk',goal:null}];
@@ -183,11 +186,11 @@ function home(){
  <div class="c4">${card('Not','<div class="mfg" style="min-height:20px">Bugün ne yaptın? Kısa bir not ekle…</div>')}</div></main>`}
 function page(){return `<main class="m pg"><h1>Odaklar</h1><p>Odak, hangi uygulamaların sayılacağını belirler. Başlattığın odak Sayaç ekranında çalışır.</p><div class="grid">
  ${F.map(f=>`<section class="card fc${f.run?' run':''}"><div class="fh"><b>${esc(f.name)}</b>${f.run?'<span class="badge"><span class="dot"></span>Çalışıyor</span>':''}</div>
- <div class="mfg">${RULE[f.mode]}</div><div class="items">${f.items.map(item).join('')}</div>
+ <div class="items">${f.mode==='deny'?`<span class="mfg">${f.items.length?'Hariç':'Tüm uygulamalar'}</span>`:''}${f.items.map(item).join('')}</div>
  <div><div class="sum"><span><b>${f.today}</b> <span class="mfg">bugün</span></span><span class="mfg">${f.goal?'hedef '+gtext(f.goal):''}</span></div>${f.goal?`<div class="bar"><i style="width:${f.pct||0}%"></i></div>`:''}</div>
  <div class="fa">${f.run?`<button class="btn" data-v="home">Sayaca git ${ic('arrow',14)}</button>`:`<button class="btn p" data-a="start" data-id="${f.id}">${ic('play',14)}Başlat</button>`}<button class="btn sq" aria-label="Diğer işlemler" data-a="menu" data-id="${f.id}">${ic('more')}</button></div>
  ${S.menu===f.id?`<div class="menu"><button data-a="edit" data-id="${f.id}">${ic('edit',14)}Düzenle</button><button class="del" data-a="del" data-id="${f.id}">${ic('trash',14)}Sil</button></div>`:''}</section>`).join('')}
- <button class="new" data-a="new">${ic('plus',18)}<b>Yeni odak</b><span>İzin ya da yasak listesi seç,<br>istersen günlük hedef koy</span></button></div></main>`}
+ <button class="new" data-a="new">${ic('plus',18)}<b>Yeni odak</b><span>Uygulamaları seç,<br>istersen günlük hedef koy</span></button></div></main>`}
 function editor(){const e=S.ed,home=S.v!=='page',q=e.q.toLocaleLowerCase('tr'),hit=n=>n.toLocaleLowerCase('tr').includes(q);
  const cs=CATS.filter(c=>hit(c[1])),as=APPS.filter(a=>hit(a[1])),ck=k=>e.items.includes(k)?'checked':'';
  const isCat=k=>CATS.some(c=>c[0]===k),nc=e.items.filter(isCat).length,na=e.items.length-nc,n=x=>x?` <i>${x}</i>`:'';
@@ -197,9 +200,9 @@ function editor(){const e=S.ed,home=S.v!=='page',q=e.q.toLocaleLowerCase('tr'),h
  const rows=e.tab==='app'?as.map(app):cs.map(cat);
  return `<div class="ovl"><div class="dlg ed" role="dialog" aria-label="Odak düzenleyici"><h2>${e.id?'Odağı düzenle':'Yeni odak'}</h2>
  <div class="cols"><div class="col"><label class="fld"><span class="lb">Ad</span><input class="inp" id="n" value="${esc(e.name)}" placeholder="ör. Ders"></label>
- <fieldset class="fld"><legend class="lb" style="margin-bottom:6px">Ne sayılsın?</legend>
- <label class="rad"><input type="radio" name="mode" value="allow" ${e.mode==='allow'?'checked':''}><b>Sadece bunlar sayılır</b><small>Başka bir uygulama öndeyken sayaç bekler.</small></label>
- <label class="rad"><input type="radio" name="mode" value="deny" ${e.mode==='deny'?'checked':''}><b>Bunlar hariç her şey sayılır</b><small>Seçtiklerin öndeyken sayaç bekler.</small></label></fieldset>
+ <fieldset class="fld"><legend class="lb" style="margin-bottom:6px">Seçtiğin uygulamalar</legend>
+ <div class="seg"><label><input type="radio" name="mode" value="allow" ${e.mode==='allow'?'checked':''}>Sayılır</label><label><input type="radio" name="mode" value="deny" ${e.mode==='deny'?'checked':''}>Sayılmaz</label></div>
+ <span class="hlp">${HELP[e.mode]}</span></fieldset>
  <div class="fld"><span class="lb">Günlük hedef <em>(isteğe bağlı)</em></span><div class="goal"><input class="inp" id="gh" inputmode="numeric" aria-label="Saat" value="${esc(e.goal[0])}">sa<input class="inp" id="gm" inputmode="numeric" aria-label="Dakika" value="${esc(e.goal[1])}">dk</div></div></div>
  <div class="col" style="gap:8px"><div class="tabs" role="tablist"><button role="tab" data-tab="app" aria-selected="${e.tab==='app'}">Uygulamalar${n(na)}</button><button role="tab" data-tab="cat" aria-selected="${e.tab==='cat'}">Kategoriler${n(nc)}</button></div>
  <div class="srch">${ic('search',14)}<input class="inp" id="q" placeholder="${e.tab==='app'?'Uygulama ara':'Kategori ara'}" value="${esc(e.q)}"></div>
@@ -240,7 +243,7 @@ document.addEventListener('click',ev=>{
 document.addEventListener('input',ev=>{if(ev.target.id!=='q')return;pull();S.ed.q=ev.target.value;render();const q=document.getElementById('q');q.focus();q.setSelectionRange(q.value.length,q.value.length)});
 document.addEventListener('change',ev=>{const e=S.ed,t=ev.target;if(!e||!t.closest('.ed'))return;
  if(t.type==='checkbox'){pull();e.items=t.checked?[...e.items,t.value]:e.items.filter(k=>k!==t.value);e.err='';render(true)}
- else if(t.type==='radio'){e.mode=t.value;e.err=''}});
+ else if(t.type==='radio'){pull();e.mode=t.value;e.err='';render(true);stage.querySelector('[name=mode]:checked').focus()}});
 let lw=0;new ResizeObserver(()=>{if(stage.clientWidth!==lw){lw=stage.clientWidth;render()}}).observe(stage);
 render();
 </script>

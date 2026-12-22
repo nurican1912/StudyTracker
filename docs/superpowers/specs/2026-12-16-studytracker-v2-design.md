@@ -364,11 +364,11 @@ böylece tasarım gereği kapanır.
   - Ekran kilidi üç sistemde de algılanmalı (builder yöntemini seçer).
 - **Odak:** Sadece sayaç çalışıyorken, önde odağın saydığı bir uygulama
   varken ve kullanıcı boşta değilken sayar.
-  - "Sadece bunlar sayılır" (izin listesi): önplandaki uygulama listedeki bir
+  - Seçtiğin uygulamalar **"Sayılır"**: önplandaki uygulama listedeki bir
     uygulamaysa ya da listedeki bir kategoriye (alt kategoriler dahil) giriyorsa sayar.
-  - "Bunlar hariç her şey sayılır" (yasak listesi): önplandaki uygulama
-    listede değilse sayar. v2.0'da "yasak" sadece "önde iken sayaç bekler"
-    demektir. v2.1'de aynı liste gerçek kilide dönüşür.
+  - Seçtiğin uygulamalar **"Sayılmaz"**: önplandaki uygulama listede değilse
+    sayar. v2.0'da bu sadece "önde iken sayaç bekler" demektir. v2.1'de aynı
+    liste gerçek kilide dönüşür.
   - **Benim kararım:** StudyTracker'ın kendi pencereleri nötr sayılır. Saate
     bakmak için uygulamaya geçmek odağı durdurmaz.
 - **Sıfırla (sadece Serbest):** Oturumu kaydedip kapatır ve sayacı sıfırlar.
@@ -394,14 +394,14 @@ böylece tasarım gereği kapanır.
 ### 6.4 Odak modeli
 Bir **odak** şunlardan oluşur:
 - ad,
-- mod (sadece bunlar sayılır / bunlar hariç her şey sayılır),
+- mod: seçilenler sayılır / sayılmaz (kodda `allow` / `deny`),
 - öğeler: uygulamalar ve/veya kategoriler,
 - isteğe bağlı günlük hedef (saat:dakika).
 
 Her odağın **günlük sayılan saniyesi** temiz biçimde saklanır. Bu, v1'in
 "üretken saniye"sinin halefidir ve v2.1 kilidinin okuyacağı sayıdır.
 
-- İlk açılışta hazır bir **"Çalışma"** odağı vardır: "sadece bunlar sayılır",
+- İlk açılışta hazır bir **"Çalışma"** odağı vardır: seçilenler sayılır,
   öğesi Çalışma kategorisi, hedefi yok. v1'den gelen kullanıcıda hedefi
   v1'deki `default_goal_seconds` olur (§9).
 - Odak kartı her zaman görünür. Sadece Serbest ve Çalışma olsa da kart
@@ -410,14 +410,18 @@ Her odağın **günlük sayılan saniyesi** temiz biçimde saklanır. Bu, v1'in
   kopyasını taşır; odak "silinmiş" olarak işaretlenir.
 
 ### 6.5 Odaklar sayfası (kütüphane)
-- Kartlar ızgarası. Her kartta ad, kural metni ("Sadece bunlar sayılır" /
-  "Bunlar hariç her şey sayılır"), uygulama ve kategori ikonları, bugünkü
+- Kartlar ızgarası. Her kartta ad, uygulama ve kategori ikonları (kural
+  cümlesi yazılmaz; "Sayılmaz" odağında ikonların önünde soluk "Hariç" yazar), bugünkü
   toplam, hedef varsa ince ilerleme çubuğu bulunur. İşlemler: **Başlat**
   ve ⋯ menüsü (Düzenle, Sil).
 - Çalışan odağın kartı vurgulanır; üzerinde "● Çalışıyor" rozeti ve
   "Başlat" yerine **"Sayaca git"** bulunur.
-- Sonda kesik çizgili **"Yeni odak"** kartı: "İzin ya da yasak listesi seç,
-  istersen günlük hedef koy".
+- Sonda kesik çizgili **"Yeni odak"** kartı: "Uygulamaları seç, istersen
+  günlük hedef koy".
+- **Kullanıcı kararı (2026-12-22):** Kural cümleleri ("Sadece bunlar sayılır" /
+  "Bunlar hariç her şey sayılır") profesyonel görünmediği için kaldırıldı.
+  Düzenleyicide "Seçtiğin uygulamalar: Sayılır / Sayılmaz" anahtarı ve altında
+  tek satır açıklama var.
 - **Odak düzenleyici** (oluştur/düzenle) henüz çizilmedi. Planda o adıma
   gelince mockup'ı yapılıp kullanıcıya onaylatılacak. İçeriği belli: ad;
   mod; son görülen uygulamalardan ikonlu ve aramalı seçim; kategori seçimi;
@@ -670,7 +674,7 @@ Platform katmanı (trait + sistem başına uygulama)  ← önplan penceresi, bo�
 | v1 | v2 karşılığı |
 |---|---|
 | Düz kronometre | Serbest (§6.3) |
-| Odak-kilitli kronometre + whitelist | Odak presetleri: izin/yasak listesi, uygulama + kategori, hedef (§6.4) |
+| Odak-kilitli kronometre + whitelist | Odak presetleri: sayılan ya da sayılmayan uygulamalar + kategoriler, hedef (§6.4) |
 | Pasif takipçi (uygulama + başlık) | Zaman aralıkları (§8.2) |
 | Boşta tespiti (varsayılan 5 dk) | Odak + pasif takip durur, Serbest durmaz. Yeni: eşik süresi geriye dönük silinir; eşik ayarlanabilir; ekran kilidinde hemen durur (§6.3) |
 | Günlük log, çalışma/çalışma dışı ayrımı | "Bugün" kartı + Aktivite |
@@ -703,7 +707,7 @@ Platform katmanı (trait + sistem başına uygulama)  ← önplan penceresi, bo�
 - **v2.1 kilidi:**
   - Rust çekirdeğinde no-op bir `enforcement` modülü bulunur (trait + boş uygulama).
   - Odak başına günlük sayılan saniye temiz tutulur.
-  - Odaktaki "yasak listesi" kilidin listesine dönüşecek, örneğin "Ders
+  - "Sayılmaz" odağının listesi kilidin listesine dönüşecek, örneğin "Ders
     hedefi dolana kadar Steam ve Discord kilitli". Kilit odağa bağlanır;
     Odaklar kartları ve düzenleyici buna yer bırakır.
 - **v2.2 Chrome eklentisi:**
@@ -718,7 +722,7 @@ Platform katmanı (trait + sistem başına uygulama)  ← önplan penceresi, bo�
 - **Rust çekirdek:**
   - test-driven development, sahte saat + sahte platform;
   - kapsam: sayaç kuralları, boşta, uyku boşluğu, gece yarısı bölünmesi,
-    odak izin/yasak mantığı, kategori eşleşmesi, migration, v1 içe aktarma
+    odak sayılır/sayılmaz mantığı, kategori eşleşmesi, migration, v1 içe aktarma
     (örnek v1 veritabanıyla).
 - **Arayüz:** bileşen testleri (halka oranları, Odak kartı klavye gezintisi,
   düğme durumları, not otomatik kaydı). Kolon genişlikleri ve halka boyu
