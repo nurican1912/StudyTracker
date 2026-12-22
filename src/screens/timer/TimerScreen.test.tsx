@@ -94,3 +94,13 @@ test("a focus swaps Reset for Finish and names the ring in full", async () => {
   await user.click(screen.getByRole("button", { name: "Odağı bitir" }));
   expect(timerCmds()).toEqual(["timer_finish"]);
 });
+
+test("the percent in the ring's sentence is rounded down exactly (57 of 100 minutes is 57)", () => {
+  const min = 60_000;
+  const s: Snapshot = {
+    ...focusSnap,
+    timer: { ...focusSnap.timer, elapsedMs: 57 * min, focus: { id: 2, preset: null, name: "Ders", goalMs: 100 * min } },
+  };
+  render(<I18nProvider locale="tr"><TimerScreen snap={s} /></I18nProvider>);
+  expect(screen.getByRole("img", { name: /yüzde 57$/ })).toBeInTheDocument();
+});

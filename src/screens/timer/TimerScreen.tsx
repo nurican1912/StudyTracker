@@ -50,7 +50,7 @@ export default function TimerScreen({ snap }: { snap: Snapshot | null }) {
   const clock = formatClock(elapsedMs);
   const goal = focus?.goalMs ?? null;
   const ring = snap ? timerRing(snap.timer) : { progress: lapProgress(elapsedMs), goalTick: false };
-  const percent = goal ? Math.floor((elapsedMs / goal) * 100) : 0;
+  const percent = goal ? Math.floor((elapsedMs * 100) / goal) : 0;
   const goalHint = goal
     ? elapsedMs >= goal
       ? t("ring.goalDone", { goal: formatDuration(goal, locale) })

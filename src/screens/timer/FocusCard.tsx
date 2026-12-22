@@ -6,7 +6,7 @@ import { useI18n } from "../../lib/i18n";
 import { navigate } from "../../lib/route";
 import { formatDuration } from "../../lib/time";
 
-const ROW = "grid w-full grid-cols-[14px_minmax(0,1fr)_auto] items-center gap-x-2 rounded-md p-1.5 text-left text-[12.5px] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50";
+const ROW = "grid w-full grid-cols-[14px_minmax(0,1fr)_auto] items-center gap-x-2 rounded-md p-1.5 text-left text-[12.5px] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50";
 const SELECTED = "bg-accent/10 text-accent";
 
 export default function FocusCard({ timer, supported, focuses, onNew }: {
