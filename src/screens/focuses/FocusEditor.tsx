@@ -87,7 +87,7 @@ export default function FocusEditor({ focus, saveLabel, onClose, onSaved }: {
     setBusy(true);
     try {
       const id = await engine.saveFocus(focus?.id ?? null, {
-        name: focus?.preset && trimmed === initialName ? null : trimmed,
+        name: focus?.preset && focus.name === null && trimmed === initialName ? null : trimmed,
         mode,
         goalMs: total > 0 ? total * 60_000 : null,
         apps: [...appKeys],

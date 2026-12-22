@@ -152,6 +152,13 @@ test("an untouched preset name is sent as null; a changed one is sent", async ()
   expect((sent("save_focus")[1].input as { name: string }).name).toBe("Çalışma!");
 });
 
+test("an untouched renamed preset keeps its custom name", async () => {
+  setup({ ...preset, name: "Benim" });
+  expect(screen.getByLabelText("Ad")).toHaveValue("Benim");
+  await save();
+  expect((sent("save_focus")[0].input as { name: string }).name).toBe("Benim");
+});
+
 test("a failed request shows the message and re-enables Save", async () => {
   saveFails = true;
   const { onSaved } = setup();
