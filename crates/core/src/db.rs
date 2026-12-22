@@ -1,3 +1,4 @@
+use crate::time::Millis;
 use anyhow::Result;
 use rusqlite::{Connection, OptionalExtension};
 use rusqlite_migration::{M, Migrations};
@@ -20,6 +21,14 @@ CREATE TABLE daily_notes (day TEXT PRIMARY KEY, text TEXT NOT NULL, updated_ms I
 CREATE TABLE app_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 ";
 
+/// One local calendar day: `key` is `YYYY-MM-DD`, the range is `[start_ms, end_ms)`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct LocalDay {
+    pub key: String,
+    pub start_ms: Millis,
+    pub end_ms: Millis,
+}
+
 pub struct Db {
     conn: Connection,
 }
@@ -39,8 +48,28 @@ impl Db {
     fn init(mut conn: Connection) -> Result<Db> {
         conn.pragma_update(None, "foreign_keys", "ON")?;
         conn.pragma_update(None, "synchronous", "NORMAL")?;
-        Migrations::new(vec![M::up(SCHEMA_V1)]).to_latest(&mut conn)?;
+        Migrations::new(vec![M::up(SCHEMA_V1), M::up(include_str!("schema_v2.sql"))])
+            .to_latest(&mut conn)?;
         Ok(Db { conn })
+    }
+
+    /// The local calendar day holding `ms`, as a half-open range of UTC milliseconds.
+    pub fn local_day(&self, ms: Millis) -> Result<LocalDay> {
+        let (key, start_ms, end_ms): (String, Millis, Millis) = self.conn.query_row(
+            "WITH d(day) AS (SELECT date(?1 / 1000, 'unixepoch', 'localtime'))
+             SELECT day,
+                    CAST(strftime('%s', day, 'utc') AS INTEGER) * 1000,
+                    CAST(strftime('%s', day, '+1 day', 'utc') AS INTEGER) * 1000
+             FROM d",
+            [ms],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        )?;
+        // always move on, so callers stepping day by day cannot loop forever
+        Ok(LocalDay {
+            key,
+            start_ms,
+            end_ms: end_ms.max(ms + 1),
+        })
     }
 
     pub fn conn(&self) -> &Connection {
@@ -94,6 +123,40 @@ mod tests {
                 .unwrap();
             assert_eq!(n, 1, "{t}");
         }
+    }
+
+    #[test]
+    fn upgrade_from_v1_keeps_data_and_seeds_presets() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("t.db");
+        let mut c = Connection::open(&path).unwrap();
+        Migrations::new(vec![M::up(SCHEMA_V1)])
+            .to_latest(&mut c)
+            .unwrap();
+        c.execute_batch(
+            "INSERT INTO timer_sessions (kind, start_ms, end_ms) VALUES ('free', 1, 2);",
+        )
+        .unwrap();
+        drop(c);
+        for _ in 0..2 {
+            let db = Db::open(&path).unwrap();
+            let n = |sql: &str| -> i64 { db.conn().query_row(sql, [], |r| r.get(0)).unwrap() };
+            assert_eq!(
+                n("SELECT count(*) FROM timer_sessions WHERE focus_id IS NULL"),
+                1
+            );
+            assert_eq!(n("SELECT count(*) FROM categories"), 10);
+            assert_eq!(n("SELECT count(*) FROM focuses"), 1);
+        }
+    }
+
+    #[test]
+    fn local_day_contains_the_instant_and_days_join() {
+        let db = Db::open_in_memory().unwrap();
+        let d = db.local_day(1_800_000_000_000).unwrap();
+        assert!(d.start_ms <= 1_800_000_000_000 && 1_800_000_000_000 < d.end_ms);
+        assert_eq!(db.local_day(d.end_ms - 1).unwrap().key, d.key);
+        assert_eq!(db.local_day(d.end_ms).unwrap().start_ms, d.end_ms);
     }
 
     #[test]

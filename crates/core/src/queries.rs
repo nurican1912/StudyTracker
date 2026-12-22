@@ -1,4 +1,5 @@
 //! Read-only day queries over the tracked spans.
+use crate::categories::Categorizer;
 use crate::db::Db;
 use crate::time::Millis;
 use anyhow::Result;
@@ -8,6 +9,7 @@ use rusqlite::params;
 #[serde(rename_all = "camelCase")]
 pub struct DaySummary {
     pub active_ms: Millis,
+    pub work_ms: Millis,
     pub idle_ms: Millis,
 }
 
@@ -20,7 +22,7 @@ pub struct AppUsage {
     pub ms: Millis,
 }
 
-/// Tracked and idle time with every span clipped to `[from_ms, to_ms)`.
+/// Tracked, work and idle time with every span clipped to `[from_ms, to_ms)`.
 pub fn day_summary(db: &Db, from_ms: Millis, to_ms: Millis) -> Result<DaySummary> {
     let sum = |table: &str| -> Result<Millis> {
         Ok(db.conn().query_row(
@@ -32,8 +34,36 @@ pub fn day_summary(db: &Db, from_ms: Millis, to_ms: Millis) -> Result<DaySummary
             |r| r.get(0),
         )?)
     };
+    let cats = Categorizer::load(db)?;
+    let mut stmt = db.conn().prepare(
+        "SELECT w.app_key, a.display_name, w.title,
+                SUM(MAX(0, MIN(w.end_ms, ?2) - MAX(w.start_ms, ?1)))
+         FROM window_spans w JOIN apps a ON a.app_key = w.app_key
+         WHERE w.end_ms > ?1 AND w.start_ms < ?2
+         GROUP BY w.app_key, w.title",
+    )?;
+    let groups = stmt.query_map(params![from_ms, to_ms], |r| {
+        Ok((
+            r.get::<_, String>(0)?,
+            r.get::<_, String>(1)?,
+            r.get::<_, String>(2)?,
+            r.get::<_, Millis>(3)?,
+        ))
+    })?;
+    let (mut active_ms, mut work_ms) = (0, 0);
+    for group in groups {
+        let (key, name, title, ms) = group?;
+        active_ms += ms;
+        if cats
+            .category_of(&key, &name, &title)
+            .is_some_and(|c| cats.is_work(c))
+        {
+            work_ms += ms;
+        }
+    }
     Ok(DaySummary {
-        active_ms: sum("window_spans")?,
+        active_ms,
+        work_ms,
         idle_ms: sum("idle_spans")?,
     })
 }
@@ -96,7 +126,23 @@ mod tests {
             s,
             DaySummary {
                 active_ms: H,
+                work_ms: 0,
                 idle_ms: 800_000
+            }
+        );
+    }
+
+    #[test]
+    fn day_summary_splits_work_from_the_rest() {
+        let db = Db::open_in_memory().unwrap();
+        span(&db, 0, 3 * H, "Visual Studio Code");
+        span(&db, 3 * H, 4 * H, "Steam");
+        assert_eq!(
+            day_summary(&db, H, 10 * H).unwrap(),
+            DaySummary {
+                active_ms: 3 * H,
+                work_ms: 2 * H,
+                idle_ms: 0
             }
         );
     }

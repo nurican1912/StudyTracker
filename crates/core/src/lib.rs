@@ -1,4 +1,5 @@
 //! Engine, storage and domain logic (filled in by later tasks).
+pub mod categories;
 pub mod db;
 pub mod engine;
 pub mod notes;
