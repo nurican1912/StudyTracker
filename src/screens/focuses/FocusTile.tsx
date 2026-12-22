@@ -7,7 +7,10 @@ import { formatDuration } from "../../lib/time";
 import { AppIcon } from "../../components/AppIcon";
 
 const FOCUS_RING = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
-const BTN = `flex h-8 items-center justify-center gap-1.5 rounded-[7px] border border-border bg-card px-3 text-[12.5px] font-medium ${FOCUS_RING} disabled:cursor-not-allowed disabled:opacity-50`;
+// No colour or padding here: each variant sets its own, so no two utilities ever compete for one property.
+const BTN = `flex h-8 items-center justify-center gap-1.5 rounded-[7px] border text-[12.5px] font-medium ${FOCUS_RING} disabled:cursor-not-allowed disabled:opacity-50`;
+const NEUTRAL = `${BTN} border-border bg-card`;
+const PRIMARY = `${BTN} border-transparent bg-accent px-3 text-on-accent`;
 const ITEM = "flex w-full items-center gap-2 rounded-[5px] px-2 py-1.5 text-left text-[12.5px] hover:bg-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent";
 
 export default function FocusTile({ focus, running, todayMs, supported, onStart, onGoTimer, onEdit, onDelete }: {
@@ -106,7 +109,7 @@ export default function FocusTile({ focus, running, todayMs, supported, onStart,
       </div>
       <div className="mt-auto flex gap-2">
         {running ? (
-          <button type="button" onClick={onGoTimer} className={`${BTN} flex-1`}>
+          <button type="button" onClick={onGoTimer} className={`${NEUTRAL} flex-1 px-3`}>
             {t("focuses.goTimer")}
             <ArrowRight aria-hidden className="size-3.5" />
           </button>
@@ -115,7 +118,7 @@ export default function FocusTile({ focus, running, todayMs, supported, onStart,
             type="button"
             disabled={!supported}
             onClick={onStart}
-            className={`${BTN} flex-1 border-transparent bg-accent text-on-accent`}
+            className={`${PRIMARY} flex-1`}
           >
             <Play aria-hidden className="size-3.5" fill="currentColor" />
             {t("action.start")}
@@ -128,7 +131,7 @@ export default function FocusTile({ focus, running, todayMs, supported, onStart,
           aria-haspopup="menu"
           aria-expanded={open}
           onClick={() => setOpen((o) => !o)}
-          className={`${BTN} w-8 px-0`}
+          className={`${NEUTRAL} w-8`}
         >
           <Ellipsis aria-hidden className="size-4" />
         </button>

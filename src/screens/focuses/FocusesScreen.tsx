@@ -8,7 +8,7 @@ import { Dialog } from "../../components/Dialog";
 import FocusEditor from "./FocusEditor";
 import FocusTile from "./FocusTile";
 
-const BTN = "h-8 rounded-[7px] border border-border px-4 text-[12.5px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+const BTN = "h-8 rounded-[7px] border px-4 text-[12.5px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 export default function FocusesScreen({ snap }: { snap: Snapshot | null }) {
   const { t } = useI18n();
@@ -76,7 +76,7 @@ export default function FocusesScreen({ snap }: { snap: Snapshot | null }) {
             <h2 className="text-[14px] font-semibold">{t("focuses.deleteTitle", { name: presetName(deleting, t) })}</h2>
             <p className="mt-1.5 text-[12.5px] text-muted-fg">{t("focuses.deleteBody")}</p>
             <div className="mt-4 flex justify-end gap-2">
-              <button type="button" autoFocus onClick={() => setDeleting(null)} className={`${BTN} bg-card`}>
+              <button type="button" autoFocus onClick={() => setDeleting(null)} className={`${BTN} border-border bg-card`}>
                 {t("editor.cancel")}
               </button>
               <button type="button" onClick={confirmDelete} className={`${BTN} border-transparent bg-danger text-on-danger`}>
