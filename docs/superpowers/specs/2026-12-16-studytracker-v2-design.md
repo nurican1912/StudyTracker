@@ -517,7 +517,7 @@ Ortak üst çubuk:
 ### 7.3 Kategoriler
 - Renkli, hiyerarşik ağaç (ör. Çalışma › Programlama).
 - **Kurallar:**
-  - basit mod: "uygulama adı / pencere başlığı şunlardan birini içeriyor" (birden çok kelime);
+  - basit mod: "uygulama adı / pencere başlığı şunlardan biriyle başlayan bir kelime içeriyor" (birden çok kelime; bkz. "Eşleşme" aşağıda);
   - gelişmiş mod: düzenli ifade (regex); büyük/küçük harf seçeneği.
 - **Eşleşme (2026-12-21):** Kural kelimesi bir kelimenin başında eşleşir;
   büyük/küçük harf ve Türkçe İ/ı farkı yok sayılır. "Anki", "Banking"
