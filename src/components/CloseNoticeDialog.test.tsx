@@ -16,7 +16,7 @@ beforeEach(() => {
     cmds.push(cmd);
     if (cmd === "os_name") return "windows";
     if (cmd === "top_apps") return [];
-    if (cmd === "day_summary") return { activeMs: 0, idleMs: 0 };
+    if (cmd === "day_summary") return { activeMs: 0, workMs: 0, idleMs: 0 };
     if (cmd === "get_note") return "";
     return null;
   }, { shouldMockEvents: true });

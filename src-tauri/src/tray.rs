@@ -1,7 +1,7 @@
 //! Tray strings, tooltip text, tray construction and change-only updates.
 use std::collections::HashMap;
 use std::sync::Mutex;
-use studytracker_core::engine::Snapshot;
+use studytracker_core::engine::{Snapshot, TimerView};
 use studytracker_core::time::format_clock;
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
@@ -16,6 +16,7 @@ pub struct TrayStrings {
     pub start: String,
     pub pause: String,
     pub quit: String,
+    map: HashMap<String, String>,
 }
 
 impl TrayStrings {
@@ -31,6 +32,29 @@ impl TrayStrings {
             start: get("tray.start"),
             pause: get("tray.pause"),
             quit: get("tray.quit"),
+            map,
+        }
+    }
+
+    /// "Start · Stopwatch": the toggle action followed by the timer's name.
+    pub fn timer_label(&self, timer: &TimerView) -> String {
+        let action = if timer.running {
+            &self.pause
+        } else {
+            &self.start
+        };
+        let key = match timer.focus.as_ref() {
+            Some(f) => f.preset.as_ref().map(|p| format!("category.{p}")),
+            None => Some("timer.free".to_string()),
+        };
+        let name = timer
+            .focus
+            .as_ref()
+            .and_then(|f| f.name.clone())
+            .or_else(|| key.and_then(|k| self.map.get(&k).cloned()));
+        match name {
+            Some(n) => format!("{action} · {n}"),
+            None => action.clone(),
         }
     }
 }
@@ -43,7 +67,7 @@ pub fn tooltip(snap: &Snapshot) -> String {
 #[derive(Default)]
 struct Shown {
     tooltip: String,
-    running: Option<bool>,
+    timer_label: Option<String>,
     visible: Option<bool>,
 }
 
@@ -81,15 +105,10 @@ impl TrayUi {
             let _ = self.tray.set_tooltip(Some(&tip));
             shown.tooltip = tip;
         }
-        let running = snap.timer.running;
-        if shown.running != Some(running) {
-            let label = if running {
-                &strings.pause
-            } else {
-                &strings.start
-            };
-            let _ = self.timer_item.set_text(label);
-            shown.running = Some(running);
+        let label = strings.timer_label(&snap.timer);
+        if shown.timer_label.as_ref() != Some(&label) {
+            let _ = self.timer_item.set_text(&label);
+            shown.timer_label = Some(label);
         }
         let visible = main_visible(app);
         if shown.visible != Some(visible) {
@@ -112,7 +131,7 @@ impl TrayUi {
         }
         {
             let mut shown = self.shown.lock().unwrap_or_else(|e| e.into_inner());
-            shown.running = None;
+            shown.timer_label = None;
             shown.visible = None;
         }
         self.refresh(app, snap);
@@ -178,7 +197,7 @@ pub fn build(app: &AppHandle) -> tauri::Result<TrayUi> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use studytracker_core::engine::{Snapshot, TimerKind, TimerView};
+    use studytracker_core::engine::{FocusRef, Snapshot, TimerKind, TimerView};
 
     #[test]
     fn tray_strings_follow_language() {
@@ -204,5 +223,37 @@ mod tests {
             seq: 1,
         };
         assert_eq!(tooltip(&snap), "StudyTracker · 1:24:37");
+    }
+
+    fn view(kind: TimerKind, running: bool, focus: Option<FocusRef>) -> TimerView {
+        TimerView {
+            kind,
+            running,
+            counting: running,
+            elapsed_ms: 0,
+            session_started_ms: None,
+            focus,
+        }
+    }
+
+    #[test]
+    fn timer_label_names_the_current_timer() {
+        let s = TrayStrings::for_lang("tr");
+        let focus = |preset: Option<&str>, name: Option<&str>| FocusRef {
+            id: 1,
+            preset: preset.map(String::from),
+            name: name.map(String::from),
+            goal_ms: None,
+        };
+        let free = view(TimerKind::Free, false, None);
+        assert_eq!(s.timer_label(&free), "Başlat · Serbest");
+        let work = view(TimerKind::Focus, true, Some(focus(Some("work"), None)));
+        assert_eq!(s.timer_label(&work), "Duraklat · Çalışma");
+        let named = view(
+            TimerKind::Focus,
+            true,
+            Some(focus(Some("work"), Some("Ders"))),
+        );
+        assert_eq!(s.timer_label(&named), "Duraklat · Ders");
     }
 }

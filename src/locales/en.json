@@ -34,5 +34,15 @@
   "sidebar.expand": "Expand menu",
   "duration.h": "h",
   "duration.m": "m",
-  "duration.lessThanMinute": "<1m"
+  "duration.lessThanMinute": "<1m",
+  "category.work": "Work",
+  "category.programming": "Programming",
+  "category.documents": "Documents",
+  "category.design": "Design",
+  "category.learning": "Learning",
+  "category.communication": "Communication",
+  "category.entertainment": "Entertainment",
+  "category.games": "Games",
+  "category.media": "Video and music",
+  "category.social": "Social media"
 }

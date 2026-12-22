@@ -13,7 +13,7 @@ function setup(activeMs: number) {
   mockIPC((cmd, args) => {
     if (cmd !== "day_summary") return null;
     calls.push((args as { fromMs: number }).fromMs);
-    return { activeMs, idleMs: 0 };
+    return { activeMs, workMs: 0, idleMs: 0 };
   });
   const ui = (nowMs: number) => <I18nProvider locale="tr"><WeekCard nowMs={nowMs} /></I18nProvider>;
   return { calls, ui, ...render(ui(THU)) };

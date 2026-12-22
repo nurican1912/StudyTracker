@@ -34,5 +34,15 @@
   "sidebar.expand": "Menüyü genişlet",
   "duration.h": "sa",
   "duration.m": "dk",
-  "duration.lessThanMinute": "<1dk"
+  "duration.lessThanMinute": "<1dk",
+  "category.work": "Çalışma",
+  "category.programming": "Programlama",
+  "category.documents": "Belgeler",
+  "category.design": "Tasarım",
+  "category.learning": "Öğrenme",
+  "category.communication": "İletişim",
+  "category.entertainment": "Eğlence",
+  "category.games": "Oyun",
+  "category.media": "Video ve müzik",
+  "category.social": "Sosyal medya"
 }

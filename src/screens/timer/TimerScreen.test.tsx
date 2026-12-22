@@ -7,7 +7,7 @@ import { stubUnlisten, teardown } from "../../test/tauri";
 import type { Snapshot } from "../../lib/engine";
 
 const snap: Snapshot = {
-  timer: { kind: "free", running: false, elapsedMs: 0, sessionStartedMs: null },
+  timer: { kind: "free", running: false, counting: false, elapsedMs: 0, sessionStartedMs: null, focus: null },
   foreground: null, away: null, trackingSupported: true, nowMs: new Date(2026, 11, 16, 10).getTime(), seq: 1,
 };
 let cmds: string[];
@@ -18,7 +18,7 @@ beforeEach(() => {
   mockIPC((cmd, args) => {
     cmds.push(cmd);
     if (cmd === "get_snapshot") return snap;
-    if (cmd === "day_summary") return { activeMs: 0, idleMs: 0 };
+    if (cmd === "day_summary") return { activeMs: 0, workMs: 0, idleMs: 0 };
     if (cmd === "top_apps") { topAppsArgs.push(args as Record<string, unknown>); return []; }
     if (cmd === "get_note") return "";
     return null;

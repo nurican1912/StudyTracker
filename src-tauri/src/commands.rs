@@ -1,7 +1,9 @@
 //! IPC commands. Errors cross the boundary as strings.
 use crate::SharedEngine;
 use crate::tray::TrayUi;
+use studytracker_core::categories::{self, CategoryInfo};
 use studytracker_core::engine::{Engine, Snapshot};
+use studytracker_core::focus::{AppChoice, FocusInfo, FocusInput};
 use studytracker_core::notes;
 use studytracker_core::queries::{self, AppUsage, DaySummary};
 use studytracker_core::time::{Clock, SystemClock};
@@ -58,6 +60,60 @@ pub fn timer_toggle(app: AppHandle, engine: State<SharedEngine>) -> Result<Snaps
 #[tauri::command]
 pub fn timer_reset(app: AppHandle, engine: State<SharedEngine>) -> Result<Snapshot, String> {
     run_timer(&app, &engine, |e| e.reset())
+}
+
+#[tauri::command]
+pub fn timer_select(
+    app: AppHandle,
+    engine: State<SharedEngine>,
+    focus_id: Option<i64>,
+    start: bool,
+) -> Result<Snapshot, String> {
+    run_timer(&app, &engine, |e| e.select(focus_id, start))
+}
+
+#[tauri::command]
+pub fn timer_finish(app: AppHandle, engine: State<SharedEngine>) -> Result<Snapshot, String> {
+    run_timer(&app, &engine, |e| e.finish_focus())
+}
+
+#[tauri::command]
+pub fn delete_focus(
+    app: AppHandle,
+    engine: State<SharedEngine>,
+    id: i64,
+) -> Result<Snapshot, String> {
+    run_timer(&app, &engine, |e| e.delete_focus(id))
+}
+
+#[tauri::command]
+pub fn save_focus(
+    app: AppHandle,
+    engine: State<SharedEngine>,
+    id: Option<i64>,
+    input: FocusInput,
+) -> Result<i64, String> {
+    let mut e = lock(&engine);
+    let id = e.save_focus(id, &input).map_err(|e| e.to_string())?;
+    let snap = e.snapshot();
+    drop(e);
+    publish(&app, &snap);
+    Ok(id)
+}
+
+#[tauri::command]
+pub fn list_focuses(engine: State<SharedEngine>) -> Result<Vec<FocusInfo>, String> {
+    lock(&engine).list_focuses().map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn list_categories(engine: State<SharedEngine>) -> Result<Vec<CategoryInfo>, String> {
+    categories::list_categories(lock(&engine).db()).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn recent_apps(engine: State<SharedEngine>, limit: u32) -> Result<Vec<AppChoice>, String> {
+    lock(&engine).recent_apps(limit).map_err(|e| e.to_string())
 }
 
 #[tauri::command]

@@ -5,7 +5,7 @@ import { emit } from "@tauri-apps/api/event";
 import { useSnapshot, type Snapshot } from "./engine";
 
 const snap = (seq: number, nowMs = 1000): Snapshot => ({
-  timer: { kind: "free", running: false, elapsedMs: 0, sessionStartedMs: null },
+  timer: { kind: "free", running: false, counting: false, elapsedMs: 0, sessionStartedMs: null, focus: null },
   foreground: null, away: null, trackingSupported: true, nowMs, seq,
 });
 
