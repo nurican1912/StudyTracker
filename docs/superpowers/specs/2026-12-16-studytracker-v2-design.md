@@ -186,6 +186,10 @@ Kullanıcının isteği: ekran küçük pencerede de tam ekranda da aynı görü
 - Haftalık grafik: bugün accent, geçmiş günler ikincil yazı renginde
   (muted-fg). **Benim kararım:** taslaktaki açık turkuaz çubuklar zemine
   karşı 3:1'in altında kalıyordu; gri her iki temada 4,8:1 ve üstü.
+- **Tehlike rengi (2026-12-21):** Silme gibi geri alınamaz işlemler için
+  `--st-danger` (açık `#B91C1C`, koyu `#F87171`) ve üstündeki yazı için
+  `--st-on-danger` (açık `#FFFFFF`, koyu `#1E1E1E`). `src/styles/app.css`
+  içinde tanımlı. Renk tek başına anlam taşımaz; düğmede yazı da vardır.
 - Tema: Açık / Koyu / Sistem. **Benim kararım:** varsayılan Sistem.
 - Yazı tipi **Inter** (uygulamayla birlikte gelir). Sayaç rakamları ince
   (300), `tabular-nums`, böylece rakamlar değişirken genişlik oynamaz.
@@ -373,6 +377,8 @@ böylece tasarım gereği kapanır.
     bakmak için uygulamaya geçmek odağı durdurmaz.
 - **Sıfırla (sadece Serbest):** Oturumu kaydedip kapatır ve sayacı sıfırlar.
   Süre kaybolmaz. v1'de de böyleydi: "durdur" kaydeder, "sıfırla" sadece ekranı sıfırlar.
+- **Çalışan odak silinirse (2026-12-21):** Oturumu kaydedilir ve duraklatılmış,
+  sıfırdaki Serbest'e dönülür. Önde hiçbir uygulama yoksa odak sayamaz, bekler.
 - **Odakta sıfırlama yok.** Yanlış sayılan süre Aktivite'deki manuel düzeltmeyle düzeltilir (§7.1).
 - **Odağı bitir (■):** Odak oturumunu kaydeder ve duraklatılmış, sıfırdaki Serbest'e döner.
 - **Odak toplamı gün boyu birikir.** Durdurup başlatınca kaldığı yerden
@@ -422,12 +428,16 @@ Her odağın **günlük sayılan saniyesi** temiz biçimde saklanır. Bu, v1'in
   "Bunlar hariç her şey sayılır") profesyonel görünmediği için kaldırıldı.
   Düzenleyicide "Seçtiğin uygulamalar: Sayılır / Sayılmaz" anahtarı ve altında
   tek satır açıklama var.
-- **Odak düzenleyici** (oluştur/düzenle) henüz çizilmedi. Planda o adıma
-  gelince mockup'ı yapılıp kullanıcıya onaylatılacak. İçeriği belli: ad;
-  mod; son görülen uygulamalardan ikonlu ve aramalı seçim; kategori seçimi;
-  isteğe bağlı hedef. Ana ekranın üstünde iletişim penceresi olarak açılır:
-  Odak kartındaki "+ Yeni odak"tan (kaydedilen odak hemen seçilir) ve
-  Odaklar sayfasından. Görselde bir ilk taslağı var; kesin hali Plan 2'de onaylanır.
+- **Odak düzenleyici (2026-12-21, çizildi ve kullanıcı onayladı).** Mockup:
+  `docs/superpowers/specs/assets/2026-12-21-focuses-mockup.html`. 640 px
+  genişliğinde iki sütunlu iletişim penceresi.
+  - Sol: Ad; "Seçtiğin uygulamalar: Sayılır | Sayılmaz" ve altında tek satır
+    açıklama; isteğe bağlı günlük hedef (sa/dk).
+  - Sağ: "Uygulamalar | Kategoriler" anahtarı (seçili sayılarıyla), arama,
+    onay kutulu liste.
+  - Kaydet düğmesi hep açıktır; sorun varsa ilkini gösterir. Silme onay ister.
+  - Ana ekranın üstünde açılır: Odak kartındaki "+ Yeni odak"tan (kaydedilen
+    odak hemen seçilir) ve Odaklar sayfasından.
 
 ### 6.6 Mini pencere (mini widget)
 Onaylı görünüm:
@@ -509,8 +519,15 @@ Ortak üst çubuk:
 - **Kurallar:**
   - basit mod: "uygulama adı / pencere başlığı şunlardan birini içeriyor" (birden çok kelime);
   - gelişmiş mod: düzenli ifade (regex); büyük/küçük harf seçeneği.
-- Hazır kategori seti ilk açılışta gelir: Çalışma (alt kategorileriyle),
-  Eğlence, İletişim vb. Hiçbir kurala uymayanlar "Sınıflandırılmamış" olur.
+- **Eşleşme (2026-12-21):** Kural kelimesi bir kelimenin başında eşleşir;
+  büyük/küçük harf ve Türkçe İ/ı farkı yok sayılır. "Anki", "Banking"
+  içinde eşleşmez; "ders", "Dersler" ile eşleşir. Sembolle başlayan örüntü
+  (ör. ".pdf") her yerde eşleşir.
+- Hazır kategori seti ilk açılışta gelir (10 kategori): Çalışma
+  (Programlama, Belgeler, Tasarım, Öğrenme), İletişim, Eğlence (Oyun, Video
+  ve müzik, Sosyal medya). Kelime listeleri planın Görev 1 tablosundadır.
+  Hazır kategoriler çevrilmiş adla görünür, kullanıcı yeniden adlandırana
+  kadar. Hiçbir kurala uymayanlar "Sınıflandırılmamış" olur.
 - **Benim kararım:** Çalışma kategorisi yeniden adlandırılabilir ve
   düzenlenebilir ama silinemez. "Bugün" kartı ve hazır Çalışma odağı ona bağlı.
 - Bir uygulama birden fazla kurala uyarsa en derin (en özel) kategori
@@ -580,6 +597,8 @@ Platform katmanı (trait + sistem başına uygulama)  ← önplan penceresi, bo�
   içindeki sayılan dilimler, sayılan saniye.
 - Odak günlük sayılan saniyesi gün bazında ayrıca tutulur (v2.1 kilidi
   için). Ölçülen ve elle eklenen saniye ayrı sütunlardadır (§7.1).
+  `focus_days` tablosunda ölçülen (`counted_ms`) ve elle girilen (`manual_ms`)
+  süre ayrı tutulur; elle girilen Plan 3'ten itibaren yazılır (2026-12-21).
 - Notlar gün bazında. Manuel düzeltmeler ayrı tabloda, kaynak veriyi ezmeden.
 - Çökme güvenliği: veriler birkaç saniyede bir diske yazılır, WAL modu
   kullanılır. Çökmede en fazla birkaç saniye kaybolur.
