@@ -86,5 +86,16 @@
   "editor.errName": "Enter a name.",
   "editor.errNone": "Select at least one app or category.",
   "editor.errGoal": "The goal can be 24 hours at most.",
-  "editor.errSave": "Couldn't save, try again."
+  "editor.errSave": "Couldn't save, try again.",
+  "focuses.today": "today",
+  "focuses.except": "Except",
+  "focuses.allApps": "All apps",
+  "focuses.running": "Running",
+  "focuses.goTimer": "Go to timer",
+  "focuses.more": "More actions for {name}",
+  "focuses.edit": "Edit",
+  "focuses.delete": "Delete",
+  "focuses.newHint": "Pick the apps, add a daily goal if you like",
+  "focuses.deleteTitle": "Delete “{name}”?",
+  "focuses.deleteBody": "Past times are kept, the focus leaves the list."
 }

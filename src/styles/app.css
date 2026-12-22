@@ -15,6 +15,8 @@
   --st-on-accent: #ffffff;
   --st-g1: #22d3ee;
   --st-g2: #0e7490;
+  --st-danger: #b91c1c;
+  --st-on-danger: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -31,6 +33,8 @@
     --st-on-accent: #083344;
     --st-g1: #0e7490;
     --st-g2: #67e8f9;
+    --st-danger: #f87171;
+    --st-on-danger: #1e1e1e;
   }
 }
 
@@ -47,6 +51,8 @@
   --color-on-accent: var(--st-on-accent);
   --color-g1: var(--st-g1);
   --color-g2: var(--st-g2);
+  --color-danger: var(--st-danger);
+  --color-on-danger: var(--st-on-danger);
 }
 
 body {

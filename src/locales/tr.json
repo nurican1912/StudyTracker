@@ -86,5 +86,16 @@
   "editor.errName": "Bir ad yaz.",
   "editor.errNone": "En az bir uygulama ya da kategori seç.",
   "editor.errGoal": "Hedef en çok 24 saat olabilir.",
-  "editor.errSave": "Kaydedilemedi, tekrar dene."
+  "editor.errSave": "Kaydedilemedi, tekrar dene.",
+  "focuses.today": "bugün",
+  "focuses.except": "Hariç",
+  "focuses.allApps": "Tüm uygulamalar",
+  "focuses.running": "Çalışıyor",
+  "focuses.goTimer": "Sayaca git",
+  "focuses.more": "{name} için diğer işlemler",
+  "focuses.edit": "Düzenle",
+  "focuses.delete": "Sil",
+  "focuses.newHint": "Uygulamaları seç, istersen günlük hedef koy",
+  "focuses.deleteTitle": "“{name}” silinsin mi?",
+  "focuses.deleteBody": "Geçmiş süreleri kalır, odak listeden kalkar."
 }
