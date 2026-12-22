@@ -8,12 +8,12 @@ afterEach(() => clearMocks());
 const THU = new Date(2026, 11, 17, 10).getTime();
 const FRI = new Date(2026, 11, 18, 10).getTime();
 
-function setup(activeMs: number) {
+function setup(workMs: number) {
   const calls: number[] = [];
   mockIPC((cmd, args) => {
     if (cmd !== "day_summary") return null;
     calls.push((args as { fromMs: number }).fromMs);
-    return { activeMs, workMs: 0, idleMs: 0 };
+    return { activeMs: workMs * 2, workMs, idleMs: 0 };
   });
   const ui = (nowMs: number) => <I18nProvider locale="tr"><WeekCard nowMs={nowMs} /></I18nProvider>;
   return { calls, ui, ...render(ui(THU)) };

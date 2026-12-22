@@ -1,4 +1,4 @@
-import { formatTimeOfDay, formatClock, formatDuration, lapProgress, dayRange, dayKey, weekDays } from "./time";
+import { formatTimeOfDay, formatClock, formatDuration, formatDurationLong, lapProgress, dayRange, dayKey, weekDays } from "./time";
 
 test("formatClock", () => { expect(formatClock(0)).toBe("0:00:00"); expect(formatClock(5_077_000)).toBe("1:24:37"); });
 test("formatDuration tr/en", () => {
@@ -32,4 +32,10 @@ test("weekDays starts on Monday at local midnight and covers 7 contiguous days",
 
 test("weekDays on a Monday starts that same day", () => {
   expect(weekDays(new Date(2026, 11, 14, 0, 5))[0].fromMs).toBe(new Date(2026, 11, 14).getTime());
+});
+
+test("formatDurationLong spells units out per locale", () => {
+  expect(formatDurationLong(11_520_000, "tr")).toBe("3 saat 12 dakika");
+  expect(formatDurationLong(11_520_000, "en")).toBe("3 hours 12 minutes");
+  expect(formatDurationLong(4 * 3_600_000, "en")).toBe("4 hours");
 });

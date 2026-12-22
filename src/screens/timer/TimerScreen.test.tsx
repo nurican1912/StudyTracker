@@ -69,8 +69,28 @@ test("home shows the layout C cards", async () => {
   expect(screen.getByRole("textbox", { name: "Günün notu" })).toBeInTheDocument();
 });
 
-test("top apps lists up to 8 apps until the focus card takes its place", async () => {
+test("top apps asks for the default 3 now that the focus card is here", async () => {
   render(<I18nProvider locale="tr"><TimerScreen snap={snap} /></I18nProvider>);
   await screen.findByRole("heading", { name: "En çok kullanılan" });
-  expect(topAppsArgs.at(-1)).toMatchObject({ limit: 8 });
+  expect(topAppsArgs.at(-1)).toMatchObject({ limit: 3 });
+});
+
+const H = 3_600_000;
+const focusSnap: Snapshot = {
+  ...snap,
+  timer: {
+    kind: "focus", running: true, counting: true, elapsedMs: 3.2 * H, sessionStartedMs: snap.nowMs - 1000,
+    focus: { id: 2, preset: null, name: "Ders", goalMs: 4 * H },
+  },
+  foreground: { appKey: "Code.exe", displayName: "VS Code" },
+};
+
+test("a focus swaps Reset for Finish and names the ring in full", async () => {
+  const user = userEvent.setup();
+  render(<I18nProvider locale="tr"><TimerScreen snap={focusSnap} /></I18nProvider>);
+  expect(screen.queryByRole("button", { name: "Sıfırla" })).toBeNull();
+  expect(screen.getByRole("img", { name: "Ders bugün 3 saat 12 dakika, hedef 4 saat, yüzde 80" })).toBeInTheDocument();
+  expect(screen.getByText("Sayıyor · VS Code")).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Odağı bitir" }));
+  expect(timerCmds()).toEqual(["timer_finish"]);
 });

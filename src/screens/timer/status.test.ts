@@ -15,3 +15,19 @@ test("statusText variants", () => {
   expect(statusText(snap(false, 5000, null), t, "tr")).toBe("Duraklatıldı");
   expect(statusText(snap(false, 0, null), t, "tr")).toBe("Başlatmak için Boşluk");
 });
+
+test("statusText in a focus", () => {
+  const f = (over: Partial<Snapshot["timer"]>, snapOver: Partial<Snapshot> = {}): Snapshot => ({
+    ...snap(true, 5000, at),
+    timer: { kind: "focus", running: true, counting: true, elapsedMs: 5000, sessionStartedMs: at, focus: { id: 1, preset: null, name: "Ders", goalMs: null }, ...over },
+    foreground: { appKey: "Code.exe", displayName: "VS Code" },
+    ...snapOver,
+  });
+  expect(statusText(f({}), t, "tr")).toBe("Sayıyor · VS Code");
+  expect(statusText(f({ counting: false }), t, "tr")).toBe("Bekliyor · VS Code bu odakta sayılmıyor");
+  expect(statusText(f({ counting: false }, { foreground: null }), t, "tr")).toBe("Bekliyor");
+  expect(statusText(f({ counting: false }, { away: "idle" }), t, "tr")).toBe("Boştasın · sayaç bekliyor");
+  expect(statusText(f({ counting: false }, { away: "locked" }), t, "tr")).toBe("Boştasın · sayaç bekliyor");
+  expect(statusText(f({ running: false, counting: false }), t, "tr")).toBe("Duraklatıldı");
+  expect(statusText(f({ running: false, counting: false, elapsedMs: 0 }), t, "tr")).toBe("Başlatmak için Boşluk");
+});

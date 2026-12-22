@@ -1,7 +1,7 @@
 import { engine } from "../../lib/engine";
 import { useI18n } from "../../lib/i18n";
 import { formatDuration } from "../../lib/time";
-import { usePolled } from "./usePolled";
+import { usePolled } from "../../lib/usePolled";
 
 export default function TodayCard({ fromMs, toMs }: { fromMs: number; toMs: number }) {
   const { t, locale } = useI18n();
@@ -15,7 +15,8 @@ export default function TodayCard({ fromMs, toMs }: { fromMs: number; toMs: numb
   return (
     <section className="rounded-lg border border-border bg-card px-3.5 py-3">
       <h2 className="mb-2 text-[11.5px] font-medium text-muted-fg">{t("today.title")}</h2>
-      {row(t("today.active"), sum?.activeMs)}
+      {row(t("today.work"), sum?.workMs)}
+      {row(t("today.other"), sum ? sum.activeMs - sum.workMs : undefined)}
       {row(t("today.idle"), sum?.idleMs)}
     </section>
   );

@@ -1,4 +1,6 @@
-import type { TimerView } from "./engine";
+import { useCallback, useState } from "react";
+import { engine, type Focus, type TimerView } from "./engine";
+import { usePolled } from "./usePolled";
 
 const HOUR_MS = 3_600_000;
 
@@ -12,4 +14,12 @@ export function timerRing(timer: TimerView): { progress: number; goalTick: boole
   const goal = timer.focus?.goalMs ?? null;
   if (goal) return { progress: Math.min(timer.elapsedMs / goal, 1), goalTick: true };
   return { progress: (timer.elapsedMs % HOUR_MS) / HOUR_MS, goalTick: false };
+}
+
+/** The focus list with today's times. Re-queried when `deps` change, on `reload`, and by the 10 s refresh. */
+export function useFocuses(deps: unknown[]): { focuses: Focus[] | null; reload: () => void } {
+  const [count, setCount] = useState(0);
+  const focuses = usePolled(() => engine.listFocuses(), [...deps, count]);
+  const reload = useCallback(() => setCount((n) => n + 1), []);
+  return { focuses, reload };
 }

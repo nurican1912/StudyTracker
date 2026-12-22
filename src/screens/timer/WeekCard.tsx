@@ -1,7 +1,7 @@
 import { engine } from "../../lib/engine";
 import { useI18n } from "../../lib/i18n";
 import { formatDuration, weekDays } from "../../lib/time";
-import { usePolled } from "./usePolled";
+import { usePolled } from "../../lib/usePolled";
 
 const HOUR_MS = 3_600_000;
 
@@ -15,7 +15,7 @@ export default function WeekCard({ nowMs, className = "" }: { nowMs: number; cla
     [days[0].fromMs, todayIndex],
   );
   // Position decides past/today/future, not the result: the previous week's array may be stale for a moment.
-  const values = days.map((_, i) => (i <= todayIndex ? (sums?.[i]?.activeMs ?? 0) : null));
+  const values = days.map((_, i) => (i <= todayIndex ? (sums?.[i]?.workMs ?? 0) : null));
   const total = values.reduce<number>((a, v) => a + (v ?? 0), 0);
   const scale = Math.max(HOUR_MS, ...values.map((v) => v ?? 0));
   const short = new Intl.DateTimeFormat(locale, { weekday: "short" });

@@ -18,6 +18,17 @@ export function formatDuration(ms: number, locale: Locale): string {
   return parts.join(" ");
 }
 
+/** "3 saat 12 dakika" / "3 hours 12 minutes"; for sentences read aloud. */
+export function formatDurationLong(ms: number, locale: Locale): string {
+  const minutes = Math.floor(ms / 60_000);
+  const unit = (value: number, u: "hour" | "minute") =>
+    new Intl.NumberFormat(locale, { style: "unit", unit: u, unitDisplay: "long" }).format(value);
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  const parts = [h > 0 && unit(h, "hour"), (m > 0 || h === 0) && unit(m, "minute")];
+  return parts.filter(Boolean).join(" ");
+}
+
 export function formatTimeOfDay(ms: number, locale: Locale): string {
   return new Date(ms).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 }
