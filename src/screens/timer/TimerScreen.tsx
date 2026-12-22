@@ -1,6 +1,6 @@
 import { useEffect, type CSSProperties } from "react";
 import { Pause, Play, RotateCcw, Timer } from "lucide-react";
-import { engine, useSnapshot } from "../../lib/engine";
+import { engine, type Snapshot } from "../../lib/engine";
 import { useI18n } from "../../lib/i18n";
 import { dayKey, dayRange, formatClock, lapProgress } from "../../lib/time";
 import { Ring } from "../../components/Ring";
@@ -13,9 +13,8 @@ import { NoteField } from "./NoteField";
 
 const TYPING_TARGET = "input,textarea,select,[contenteditable]";
 
-export default function TimerScreen() {
+export default function TimerScreen({ snap }: { snap: Snapshot | null }) {
   const { t, locale } = useI18n();
-  const snap = useSnapshot();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

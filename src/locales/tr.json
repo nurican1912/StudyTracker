@@ -1,5 +1,7 @@
 {
   "nav.timer": "Sayaç",
+  "nav.focuses": "Odaklar",
+  "focuses.intro": "Odak, hangi uygulamaların sayılacağını belirler. Başlattığın odak Sayaç ekranında çalışır.",
   "timer.free": "Serbest",
   "status.started": "Sayıyor · başlangıç {time}",
   "status.paused": "Duraklatıldı",

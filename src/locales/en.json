@@ -1,5 +1,7 @@
 {
   "nav.timer": "Timer",
+  "nav.focuses": "Focuses",
+  "focuses.intro": "A focus decides which apps count. The focus you start runs on the Timer screen.",
   "timer.free": "Stopwatch",
   "status.started": "Running · started {time}",
   "status.paused": "Paused",

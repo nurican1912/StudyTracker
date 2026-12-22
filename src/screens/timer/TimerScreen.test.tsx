@@ -31,7 +31,7 @@ const timerCmds = () => cmds.filter((c) => c.startsWith("timer_"));
 
 test("Space toggles, R resets, ignored while typing", async () => {
   const user = userEvent.setup();
-  render(<I18nProvider locale="tr"><TimerScreen /></I18nProvider>);
+  render(<I18nProvider locale="tr"><TimerScreen snap={snap} /></I18nProvider>);
   await screen.findByText("Başlatmak için Boşluk");
   await user.keyboard(" ");
   expect(timerCmds()).toEqual(["timer_toggle"]);
@@ -44,7 +44,7 @@ test("Space toggles, R resets, ignored while typing", async () => {
 
 test("R works after a button click; Space on a focused button toggles once", async () => {
   const user = userEvent.setup();
-  render(<I18nProvider locale="tr"><TimerScreen /></I18nProvider>);
+  render(<I18nProvider locale="tr"><TimerScreen snap={snap} /></I18nProvider>);
   await screen.findByText("Başlatmak için Boşluk");
   const start = screen.getByRole("button", { name: "Başlat" });
   expect(start).toHaveAttribute("aria-keyshortcuts", "Space");
@@ -61,7 +61,7 @@ test("R works after a button click; Space on a focused button toggles once", asy
 });
 
 test("home shows the layout C cards", async () => {
-  render(<I18nProvider locale="tr"><TimerScreen /></I18nProvider>);
+  render(<I18nProvider locale="tr"><TimerScreen snap={snap} /></I18nProvider>);
   expect(await screen.findByRole("heading", { name: "Bu hafta" })).toBeInTheDocument();
   expect(screen.getByRole("heading", { name: "Bugün" })).toBeInTheDocument();
   expect(screen.getByRole("heading", { name: "En çok kullanılan" })).toBeInTheDocument();
@@ -70,7 +70,7 @@ test("home shows the layout C cards", async () => {
 });
 
 test("top apps lists up to 8 apps until the focus card takes its place", async () => {
-  render(<I18nProvider locale="tr"><TimerScreen /></I18nProvider>);
+  render(<I18nProvider locale="tr"><TimerScreen snap={snap} /></I18nProvider>);
   await screen.findByRole("heading", { name: "En çok kullanılan" });
   expect(topAppsArgs.at(-1)).toMatchObject({ limit: 8 });
 });

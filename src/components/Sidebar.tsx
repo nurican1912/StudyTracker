@@ -1,12 +1,20 @@
 import { useEffect, useState } from "react";
-import { PanelLeftClose, Timer } from "lucide-react";
+import { PanelLeftClose, Target, Timer } from "lucide-react";
 import { useI18n } from "../lib/i18n";
+import { formatClock } from "../lib/time";
+import type { TimerView } from "../lib/engine";
+import type { Route } from "../lib/route";
 import Logo from "./Logo";
 
 const STORAGE_KEY = "st.sidebarCollapsed";
 const NARROW = "(max-width: 860px)";
 
-export default function Sidebar() {
+const NAV = [
+  { route: "timer", icon: Timer, label: "nav.timer" },
+  { route: "focuses", icon: Target, label: "nav.focuses" },
+] as const;
+
+export default function Sidebar({ route, timer }: { route: Route; timer: TimerView | null }) {
   const { t } = useI18n();
   const [pref, setPref] = useState(() => localStorage.getItem(STORAGE_KEY) === "1");
   const [narrow, setNarrow] = useState(() => window.matchMedia(NARROW).matches);
@@ -55,17 +63,29 @@ export default function Sidebar() {
           </button>
         )}
       </div>
-      <a
-        href="#timer"
-        aria-current="page"
-        title={t("nav.timer")}
-        className={`flex items-center gap-2.5 whitespace-nowrap rounded-md bg-soft text-[12.5px] font-medium text-fg focus-visible:outline-2 focus-visible:outline-accent ${
-          collapsed ? "p-2" : "px-[9px] py-[7px]"
-        }`}
-      >
-        <Timer size={16} aria-hidden />
-        {!collapsed && <span>{t("nav.timer")}</span>}
-      </a>
+      {NAV.map(({ route: to, icon: Icon, label }) => {
+        const active = to === route;
+        const live = to === "timer" && !active && timer?.running ? formatClock(timer.elapsedMs) : null;
+        const name = t(label);
+        return (
+          <a
+            key={to}
+            href={`#${to}`}
+            aria-current={active ? "page" : undefined}
+            title={live ? `${name} · ${live}` : name}
+            className={`relative flex items-center gap-2.5 whitespace-nowrap rounded-md text-[12.5px] font-medium focus-visible:outline-2 focus-visible:outline-accent ${
+              active ? "bg-soft text-fg" : "text-muted-fg hover:text-fg"
+            } ${collapsed ? "p-2" : "px-[9px] py-[7px]"}`}
+          >
+            <Icon size={16} aria-hidden />
+            {!collapsed && <span>{name}</span>}
+            {live && !collapsed && <span className="ml-auto text-[11.5px] tabular-nums text-muted-fg">{live}</span>}
+            {live && collapsed && (
+              <span data-testid="live-dot" aria-hidden className="absolute right-1 top-1 size-[7px] rounded-full bg-accent" />
+            )}
+          </a>
+        );
+      })}
     </aside>
   );
 }
