@@ -2,7 +2,7 @@
 use crate::db::Db;
 use crate::platform::Platform;
 use crate::time::{Clock, Millis};
-use crate::timer::{FreeTimer, recover_dangling_sessions};
+use crate::timer::{Timer, recover_dangling_sessions};
 use crate::tracker::{AwayReason, Sample, Tracker};
 use anyhow::Result;
 use rusqlite::params;
@@ -60,7 +60,7 @@ pub struct Engine {
     platform: Box<dyn Platform>,
     clock: Arc<dyn Clock>,
     tracker: Tracker,
-    timer: FreeTimer,
+    timer: Timer,
     attempted_icons: HashSet<String>,
     foreground: Option<AppRef>,
     away: Option<AwayReason>,
@@ -80,7 +80,7 @@ impl Engine {
             platform,
             clock,
             tracker: Tracker::new(config.idle_threshold_ms),
-            timer: FreeTimer::new(),
+            timer: Timer::free(),
             attempted_icons: HashSet::new(),
             foreground: None,
             away: None,
@@ -102,7 +102,7 @@ impl Engine {
                 idle_ms: self.platform.idle_ms(),
                 locked: self.platform.screen_locked(),
             };
-            self.away = self.tracker.step(&self.db, &sample)?;
+            self.away = self.tracker.step(&self.db, &sample)?.away;
             // Only an active tick guarantees the `apps` row exists.
             if let (None, Some(f)) = (self.away, fg)
                 && self.attempted_icons.insert(f.app_key.clone())
@@ -114,12 +114,12 @@ impl Engine {
                 )?;
             }
         }
-        self.timer.tick(&self.db, now)?;
+        self.timer.tick(&self.db, now, true)?;
         Ok(self.snapshot())
     }
 
     pub fn start(&mut self) -> Result<Snapshot> {
-        self.timer.start(&self.db, self.clock.now_ms())?;
+        self.timer.start(&self.db, self.clock.now_ms(), true)?;
         Ok(self.snapshot())
     }
 
@@ -137,7 +137,7 @@ impl Engine {
     }
 
     pub fn reset(&mut self) -> Result<Snapshot> {
-        self.timer.reset(&self.db, self.clock.now_ms())?;
+        self.timer.close(&self.db, self.clock.now_ms())?;
         Ok(self.snapshot())
     }
 
@@ -161,7 +161,7 @@ impl Engine {
     /// Saves the session and closes open spans; a second call changes nothing.
     pub fn shutdown(&mut self) -> Result<()> {
         let now = self.clock.now_ms();
-        self.timer.reset(&self.db, now)?;
+        self.timer.close(&self.db, now)?;
         self.tracker.finish(&self.db, now)
     }
 

@@ -30,6 +30,12 @@ impl AwayReason {
     }
 }
 
+pub struct Step {
+    pub away: Option<AwayReason>,
+    /// Set only on the tick that opens an idle span: time after it was idle.
+    pub cut_from: Option<Millis>,
+}
+
 pub struct Tracker {
     idle_threshold_ms: Millis,
     last_tick: Option<Millis>,
@@ -59,7 +65,7 @@ impl Tracker {
         }
     }
 
-    pub fn step(&mut self, db: &Db, s: &Sample) -> Result<Option<AwayReason>> {
+    pub fn step(&mut self, db: &Db, s: &Sample) -> Result<Step> {
         let now = s.now;
 
         // 1. Gap: sleep or a clock jump ends the open spans at the last tick.
@@ -100,6 +106,7 @@ impl Tracker {
             None
         };
 
+        let mut cut_from = None;
         match away {
             // 3. Away.
             Some(reason) => match self.open_idle {
@@ -117,6 +124,7 @@ impl Tracker {
                     )?;
                     self.open_span = None;
                     self.open_idle = Some((insert_idle(db, reason, since, now)?, reason));
+                    cut_from = Some(since);
                 }
                 Some((id, open)) => {
                     set_end(db, "idle_spans", id, now)?;
@@ -165,7 +173,7 @@ impl Tracker {
 
         // 5.
         self.last_tick = Some(now);
-        Ok(away)
+        Ok(Step { away, cut_from })
     }
 
     /// Closes the open window and idle spans at `now`, or at the last tick after a gap.
@@ -262,7 +270,7 @@ mod tests {
     }
 
     fn tick(tr: &mut Tracker, db: &Db, sample: Sample) -> Option<AwayReason> {
-        tr.step(db, &sample).unwrap()
+        tr.step(db, &sample).unwrap().away
     }
 
     /// Code in front, ticks every 1000 from 0 to 600_000, no input after 300_000.
@@ -318,6 +326,31 @@ mod tests {
         );
         assert_eq!(spans(&db), [r("Code.exe", 0, 300_000)]);
         assert_eq!(idles(&db), [r("idle", 300_000, 600_000)]);
+    }
+
+    #[test]
+    fn cut_from_is_reported_once_when_idle_opens() {
+        let (db, mut tr) = setup();
+        let cuts: Vec<Millis> = (0..=600_000)
+            .step_by(1000)
+            .filter_map(|t| {
+                let sample = s(t, Some(code("a.rs")), (t - 300_000).max(0));
+                tr.step(&db, &sample).unwrap().cut_from
+            })
+            .collect();
+        assert_eq!(cuts, [300_000]);
+
+        let (db, mut tr) = setup();
+        for t in (0..=10_000).step_by(1000) {
+            tick(&mut tr, &db, s(t, Some(code("a.rs")), 0));
+        }
+        let locked = Sample {
+            now: 11_000,
+            fg: Some(code("a.rs")),
+            idle_ms: Some(1_000),
+            locked: Some(true),
+        };
+        assert_eq!(tr.step(&db, &locked).unwrap().cut_from, Some(10_000));
     }
 
     #[test]
