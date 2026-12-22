@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Pause, Play, RotateCcw, Square, Target, Timer } from "lucide-react";
 import { engine, type Snapshot } from "../../lib/engine";
 import { presetName, timerRing, useFocuses } from "../../lib/focus";
@@ -12,6 +12,7 @@ import TodayCard from "./TodayCard";
 import TopAppsCard from "./TopAppsCard";
 import WeekCard from "./WeekCard";
 import { NoteField } from "./NoteField";
+import FocusEditor from "../focuses/FocusEditor";
 
 const TYPING_TARGET = "input,textarea,select,[contenteditable]";
 
@@ -24,7 +25,7 @@ export default function TimerScreen({ snap }: { snap: Snapshot | null }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (document.body.hasAttribute("data-modal-open")) return;
+      if (document.querySelector("dialog[open]")) return;
       if (e.repeat || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
       const target = e.target instanceof Element ? e.target : null;
       if (target?.closest(TYPING_TARGET)) return;
@@ -43,7 +44,8 @@ export default function TimerScreen({ snap }: { snap: Snapshot | null }) {
 
   const { running, counting, elapsedMs, focus } = snap?.timer ?? { running: false, counting: false, elapsedMs: 0, focus: null };
   // Refetch when the selection changes so the row left behind shows its final time.
-  const { focuses } = useFocuses([focus?.id]);
+  const { focuses, reload } = useFocuses([focus?.id]);
+  const [creating, setCreating] = useState(false);
   const now = snap ? new Date(snap.nowMs) : new Date();
   const day = dayKey(now);
   const { fromMs, toMs } = dayRange(now);
@@ -74,7 +76,7 @@ export default function TimerScreen({ snap }: { snap: Snapshot | null }) {
             timer={snap?.timer ?? { kind: "free", running: false, counting: false, elapsedMs: 0, sessionStartedMs: null, focus: null }}
             supported={snap?.trackingSupported ?? true}
             focuses={focuses}
-            onNew={() => {}}
+            onNew={() => setCreating(true)}
           />
         </div>
         <div className="flex min-h-0 flex-col items-center justify-center [container-type:size]">
@@ -139,6 +141,17 @@ export default function TimerScreen({ snap }: { snap: Snapshot | null }) {
           <NoteField day={day} />
         </div>
       </div>
+      {creating && (
+        <FocusEditor
+          focus={null}
+          saveLabel={t("editor.saveSelect")}
+          onClose={() => setCreating(false)}
+          onSaved={(id) => {
+            setCreating(false);
+            engine.select(id, false).catch(() => {}).then(reload);
+          }}
+        />
+      )}
     </div>
   );
 }

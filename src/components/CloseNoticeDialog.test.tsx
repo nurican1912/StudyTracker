@@ -1,4 +1,4 @@
-import { render, screen, act } from "@testing-library/react";
+import { render, screen, act, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 import { mockIPC, clearMocks } from "@tauri-apps/api/mocks";
@@ -48,7 +48,8 @@ test("Esc with focus elsewhere hides to tray and returns focus", async () => {
   before.focus();
   await open();
   (document.activeElement as HTMLElement).blur();
-  await userEvent.keyboard("{Escape}");
+  // jsdom does not turn Escape into the dialog's cancel event, so send it.
+  fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
   expect(cmds).toContain("hide_to_tray");
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(before).toHaveFocus();
