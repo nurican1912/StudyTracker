@@ -192,8 +192,10 @@ mod tests {
             timer: TimerView {
                 kind: TimerKind::Free,
                 running: true,
+                counting: true,
                 elapsed_ms: 5_077_000,
                 session_started_ms: Some(0),
+                focus: None,
             },
             foreground: None,
             away: None,

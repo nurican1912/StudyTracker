@@ -73,5 +73,13 @@ pub fn app(key: &str, name: &str, title: &str) -> ForegroundApp {
         display_name: name.into(),
         title: title.into(),
         exe_path: None,
+        own: false,
+    }
+}
+
+pub fn own_app() -> ForegroundApp {
+    ForegroundApp {
+        own: true,
+        ..app("studytracker.exe", "StudyTracker", "StudyTracker")
     }
 }

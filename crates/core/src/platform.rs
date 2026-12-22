@@ -6,6 +6,8 @@ pub struct ForegroundApp {
     pub display_name: String,
     pub title: String,
     pub exe_path: Option<String>,
+    /// StudyTracker's own window.
+    pub own: bool,
 }
 
 pub trait Platform: Send {

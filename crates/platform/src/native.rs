@@ -29,6 +29,7 @@ pub(crate) fn to_foreground(
         display_name: display_name.to_string(),
         title: title.to_string(),
         exe_path: (!path.is_empty()).then(|| path.to_string()),
+        own: false,
     })
 }
 
@@ -42,7 +43,8 @@ impl Platform for NativePlatform {
 
     fn foreground(&mut self) -> Option<ForegroundApp> {
         let w = x_win::get_active_window().ok()?;
-        let app = to_foreground(&w.info.path, &w.info.exec_name, &w.info.name, &w.title)?;
+        let mut app = to_foreground(&w.info.path, &w.info.exec_name, &w.info.name, &w.title)?;
+        app.own = w.info.process_id == std::process::id();
         self.windows.insert(app.app_key.clone(), w);
         Some(app)
     }
