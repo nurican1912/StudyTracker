@@ -2,6 +2,7 @@
 pub mod categories;
 pub mod db;
 pub mod engine;
+pub mod focus;
 pub mod notes;
 pub mod platform;
 pub mod queries;
