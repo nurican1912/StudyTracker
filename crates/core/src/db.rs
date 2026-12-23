@@ -134,7 +134,10 @@ mod tests {
             .to_latest(&mut c)
             .unwrap();
         c.execute_batch(
-            "INSERT INTO timer_sessions (kind, start_ms, end_ms) VALUES ('free', 1, 2);",
+            "INSERT INTO timer_sessions (kind, start_ms, end_ms) VALUES ('free', 1, 2);
+             INSERT INTO timer_slices (session_id, start_ms, end_ms) VALUES (1, 1000, 8000);
+             INSERT INTO apps (app_key, display_name, updated_ms) VALUES ('a.exe', 'A', 0);
+             INSERT INTO window_spans (start_ms, end_ms, app_key, title) VALUES (100, 5100, 'a.exe', 't');",
         )
         .unwrap();
         drop(c);
@@ -147,6 +150,8 @@ mod tests {
             );
             assert_eq!(n("SELECT count(*) FROM categories"), 10);
             assert_eq!(n("SELECT count(*) FROM focuses"), 1);
+            assert_eq!(n("SELECT sum(end_ms - start_ms) FROM timer_slices"), 7000);
+            assert_eq!(n("SELECT sum(end_ms - start_ms) FROM window_spans"), 5000);
         }
     }
 

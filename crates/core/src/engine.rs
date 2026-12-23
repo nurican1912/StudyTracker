@@ -592,7 +592,7 @@ mod tests {
         let locked = ticks(&mut e, &c, 1);
         assert!(!locked.timer.counting);
         assert_eq!(locked.away, Some(AwayReason::Locked));
-        assert!(locked.timer.elapsed_ms >= 3000);
+        assert_eq!(locked.timer.elapsed_ms, 4000);
         assert_eq!(
             ticks(&mut e, &c, 10).timer.elapsed_ms,
             locked.timer.elapsed_ms

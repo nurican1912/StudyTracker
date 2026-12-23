@@ -336,6 +336,7 @@ mod tests {
         count_wait_count(&db);
         assert_eq!(slices(&db), vec![(T, T + 3000), (T + 7000, T + 9000)]);
         assert_eq!(day_ms(&db, 1, T), 5000);
+        assert_eq!(sessions(&db).len(), 1);
         let row: (String, Option<i64>, Option<String>) = db
             .conn()
             .query_row(
@@ -419,16 +420,18 @@ mod tests {
     #[test]
     fn cut_while_counting_restarts_the_slice() {
         let db = Db::open_in_memory().unwrap();
-        let mut t = Timer::free();
-        t.start(&db, 0, true).unwrap();
+        let mut t = Timer::focus(1, None);
+        t.start(&db, T, true).unwrap();
         for s in 1..=5 {
-            t.tick(&db, s * 1000, true).unwrap();
+            t.tick(&db, T + s * 1000, true).unwrap();
         }
-        t.cut(&db, 2000).unwrap();
+        t.cut(&db, T + 2000).unwrap();
         assert_eq!(t.elapsed_ms(), 2000);
-        t.tick(&db, 6000, true).unwrap();
-        t.tick(&db, 7000, true).unwrap();
+        assert_eq!(day_ms(&db, 1, T), 2000);
+        t.tick(&db, T + 6000, true).unwrap();
+        t.tick(&db, T + 7000, true).unwrap();
         assert_eq!(t.elapsed_ms(), 3000);
-        assert_eq!(slices(&db), vec![(0, 2000), (6000, 7000)]);
+        assert_eq!(day_ms(&db, 1, T), 3000);
+        assert_eq!(slices(&db), vec![(T, T + 2000), (T + 6000, T + 7000)]);
     }
 }

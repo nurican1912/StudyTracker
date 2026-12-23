@@ -86,13 +86,21 @@ fn fold(s: &str) -> String {
 /// The pattern must start at a word, unless it begins with a symbol itself (".pdf").
 fn matches(haystack: &str, pattern: &str) -> bool {
     let free_start = pattern.chars().next().is_some_and(|c| !c.is_alphanumeric());
-    haystack.match_indices(pattern).any(|(i, _)| {
-        free_start
+    // `match_indices` skips overlapping hits, so step one char past each start.
+    let mut from = 0;
+    while let Some(off) = haystack[from..].find(pattern) {
+        let i = from + off;
+        if free_start
             || haystack[..i]
                 .chars()
                 .next_back()
                 .is_none_or(|c| !c.is_alphanumeric())
-    })
+        {
+            return true;
+        }
+        from = i + haystack[i..].chars().next().map_or(1, char::len_utf8);
+    }
+    false
 }
 
 pub struct Categorizer {
@@ -196,6 +204,12 @@ mod tests {
             p("chrome.exe", "Google Chrome", "ozet.pdf").as_deref(),
             Some("documents") // rule starts with a symbol
         );
+    }
+
+    #[test]
+    fn overlapping_occurrences_are_all_checked() {
+        assert!(matches("ba a a", "a a")); // the hit inside "ba" fails, the overlapping one passes
+        assert!(!matches("ba a", "a a"));
     }
 
     #[test]
