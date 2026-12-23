@@ -53,7 +53,8 @@ impl TrayStrings {
             .and_then(|f| f.name.clone())
             .or_else(|| key.and_then(|k| self.map.get(&k).cloned()));
         match name {
-            Some(n) => format!("{action} · {n}"),
+            // `&` is a menu mnemonic prefix; `&&` shows a literal one.
+            Some(n) => format!("{action} · {}", n.replace('&', "&&")),
             None => action.clone(),
         }
     }
@@ -255,5 +256,34 @@ mod tests {
             Some(focus(Some("work"), Some("Ders"))),
         );
         assert_eq!(s.timer_label(&named), "Duraklat · Ders");
+        let amp = view(TimerKind::Focus, true, Some(focus(None, Some("R&D"))));
+        assert_eq!(s.timer_label(&amp), "Duraklat · R&&D");
+    }
+
+    /// Every seeded preset name must exist in both locale files (the UI builds `category.<preset>`).
+    #[test]
+    fn every_seeded_preset_has_a_locale_key() {
+        let db = studytracker_core::db::Db::open_in_memory().unwrap();
+        let mut presets: Vec<String> = studytracker_core::categories::list_categories(&db)
+            .unwrap()
+            .into_iter()
+            .filter_map(|c| c.preset)
+            .collect();
+        let mut stmt = db
+            .conn()
+            .prepare("SELECT preset FROM focuses WHERE preset IS NOT NULL")
+            .unwrap();
+        presets.extend(
+            stmt.query_map([], |r| r.get::<_, String>(0))
+                .unwrap()
+                .map(Result::unwrap),
+        );
+        assert!(!presets.is_empty());
+        for lang in ["tr", "en"] {
+            let s = TrayStrings::for_lang(lang);
+            for p in &presets {
+                assert!(s.map.contains_key(&format!("category.{p}")), "{lang}: {p}");
+            }
+        }
     }
 }
