@@ -64,6 +64,14 @@ test("the running tile shows the badge, Sayaca git and the snapshot's time", asy
   expect(within(await tile("Hepsi")).queryByText("Çalışıyor")).toBeNull();
 });
 
+test("a paused selected tile shows the snapshot's time, not the polled one", async () => {
+  render(ui({ ...inDers, timer: { ...inDers.timer, running: false, counting: false } }));
+  const t = await tile("Ders");
+  expect(within(t).queryByText("Çalışıyor")).toBeNull();
+  expect(t.textContent).toContain("3sa 12dk");
+  expect(t.textContent).not.toContain("1sa");
+});
+
 test("Başlat selects with start and opens the timer", async () => {
   const user = userEvent.setup();
   location.hash = "focuses";

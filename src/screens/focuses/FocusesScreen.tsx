@@ -32,14 +32,15 @@ export default function FocusesScreen({ snap }: { snap: Snapshot | null }) {
       {!supported && <p className="mt-2 text-[12px] text-muted-fg">{t("focus.unsupported")}</p>}
       <div className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-3">
         {focuses?.map((f) => {
-          // The running focus is the engine's number; the polled one lags up to 10 s.
+          // The selected focus shows the engine's number; the polled one lags up to 10 s.
+          const selected = timer?.focus?.id === f.id;
           const running = !!timer?.running && timer.kind === "focus" && timer.focus?.id === f.id;
           return (
             <FocusTile
               key={f.id}
               focus={f}
               running={running}
-              todayMs={running ? timer.elapsedMs : f.todayMs}
+              todayMs={selected && timer ? timer.elapsedMs : f.todayMs}
               supported={supported}
               onStart={() => engine.select(f.id, true).then(() => navigate("timer")).catch(() => {})}
               onGoTimer={() => navigate("timer")}

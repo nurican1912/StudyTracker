@@ -29,5 +29,7 @@ test("statusText in a focus", () => {
   expect(statusText(f({ counting: false }, { away: "idle" }), t, "tr")).toBe("Boştasın · sayaç bekliyor");
   expect(statusText(f({ counting: false }, { away: "locked" }), t, "tr")).toBe("Boştasın · sayaç bekliyor");
   expect(statusText(f({ running: false, counting: false }), t, "tr")).toBe("Duraklatıldı");
-  expect(statusText(f({ running: false, counting: false, elapsedMs: 0 }), t, "tr")).toBe("Başlatmak için Boşluk");
+  // A focus' elapsed is today's total: only a session makes it "paused".
+  expect(statusText(f({ running: false, counting: false, sessionStartedMs: null }), t, "tr")).toBe("Başlatmak için Boşluk");
+  expect(statusText(f({ running: false, counting: false, elapsedMs: 0 }), t, "tr")).toBe("Duraklatıldı");
 });

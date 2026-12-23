@@ -15,5 +15,7 @@ export function statusText(
     return s.foreground ? t("status.notCounted", { app }) : t("status.waiting");
   }
   if (running) return t("status.started", { time: formatTimeOfDay(sessionStartedMs ?? s.nowMs, locale) });
-  return t(elapsedMs > 0 ? "status.paused" : "status.ready");
+  // A focus' elapsed is today's total, so only a session says it was paused.
+  const paused = kind === "focus" ? sessionStartedMs != null : elapsedMs > 0;
+  return t(paused ? "status.paused" : "status.ready");
 }
