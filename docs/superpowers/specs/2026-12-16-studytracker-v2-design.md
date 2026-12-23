@@ -377,8 +377,9 @@ böylece tasarım gereği kapanır.
     bakmak için uygulamaya geçmek odağı durdurmaz.
 - **Sıfırla (sadece Serbest):** Oturumu kaydedip kapatır ve sayacı sıfırlar.
   Süre kaybolmaz. v1'de de böyleydi: "durdur" kaydeder, "sıfırla" sadece ekranı sıfırlar.
-- **Çalışan odak silinirse (2026-12-21):** Oturumu kaydedilir ve duraklatılmış,
-  sıfırdaki Serbest'e dönülür. Önde hiçbir uygulama yoksa odak sayamaz, bekler.
+- **Çalışan odak silinirse (2026-12-21):** Oturum kaydedilir ve duraklatılmış,
+  sıfırdaki Serbest'e dönülür.
+- **Önde uygulama yoksa:** Önde hiçbir uygulama yoksa odak sayamaz, bekler.
 - **Odakta sıfırlama yok.** Yanlış sayılan süre Aktivite'deki manuel düzeltmeyle düzeltilir (§7.1).
 - **Odağı bitir (■):** Odak oturumunu kaydeder ve duraklatılmış, sıfırdaki Serbest'e döner.
 - **Odak toplamı gün boyu birikir.** Durdurup başlatınca kaldığı yerden
@@ -596,8 +597,7 @@ Platform katmanı (trait + sistem başına uygulama)  ← önplan penceresi, bo�
 - Sayaç oturumları: tür (Serbest/odak id + ad kopyası), başlangıç, bitiş,
   içindeki sayılan dilimler, sayılan saniye.
 - Odak günlük sayılan saniyesi gün bazında ayrıca tutulur (v2.1 kilidi
-  için). Ölçülen ve elle eklenen saniye ayrı sütunlardadır (§7.1).
-  `focus_days` tablosunda ölçülen (`counted_ms`) ve elle girilen (`manual_ms`)
+  için; §7.1). `focus_days` tablosunda ölçülen (`counted_ms`) ve elle girilen (`manual_ms`)
   süre ayrı tutulur; elle girilen Plan 3'ten itibaren yazılır (2026-12-21).
 - Notlar gün bazında. Manuel düzeltmeler ayrı tabloda, kaynak veriyi ezmeden.
 - Çökme güvenliği: veriler birkaç saniyede bir diske yazılır, WAL modu
@@ -809,7 +809,11 @@ Dil sunucuları: rust-analyzer-lsp, typescript-lsp (proje kapsamında kurulu).
 - Kesin veritabanı şeması, migration aracı, IPC komut ve olay biçimi.
 - Klasör yapısının ayrıntısı. Önerilen: `src/` arayüz, `src-tauri/` kabuk,
   `crates/core` çekirdek.
-- Hazır kategori setinin tam içeriği ve kural eşitlik çözümü.
+- Hazır kategori seti: karar verildi, hazır kategoriler, kuralları ve
+  eşitlik çözümü (en derin kategori, sonra ağaç sırası, sonra kural sırası)
+  şemayla yüklenir. Açık kalanlar: kelime listesinin genişletilmesi, sembolle
+  başlayan kuralların (`/ X`) daraltılması, ikisi de Plan 3'ün kural
+  düzenleyicisiyle.
 - Animasyon süreleri, dar pencere kırılım noktası, büyütme oranının üst sınırı.
 - Zaman Çizelgesi'nin çizim tekniği (SVG/canvas) ve yakınlaştırma ayrıntısı.
 - Test araçları ve CI ayrıntıları.
